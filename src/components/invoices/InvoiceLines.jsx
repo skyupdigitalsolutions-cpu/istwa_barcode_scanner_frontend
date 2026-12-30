@@ -9,7 +9,7 @@ export function InvoiceLines({ draft, lines, errors, dispatch }) {
   if (draft.items.length === 0) {
     return (
       <div>
-        <EmptyState icon={ScanBarcode} message="Scan a saree label to start the bill." />
+        <EmptyState icon={ScanBarcode} message="Scan a saree sticker to start the bill." />
         {errors.items && <p role="alert" className="mt-2 text-sm text-danger">{errors.items}</p>}
       </div>
     );

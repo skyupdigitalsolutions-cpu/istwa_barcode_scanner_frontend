@@ -17,6 +17,7 @@ export function useSaveSettings({ setError }) {
     },
     onSuccess: (settings) => {
       queryClient.setQueryData(KEY, settings);
+      queryClient.invalidateQueries({ queryKey: ['sarees'] });
       toast.success('Settings saved');
     },
     onError: (error) => {

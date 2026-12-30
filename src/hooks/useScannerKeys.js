@@ -6,17 +6,17 @@ const MAX_GAP = 60;
 export function useScannerKeys(onScan) {
   const scan = useEffectEvent(onScan);
   useEffect(() => {
-    let digits = '';
+    let code = '';
     let lastTime = 0;
     function onKeyDown(event) {
       if (event.target.closest?.('input, textarea, select, dialog')) return;
-      if (event.timeStamp - lastTime > MAX_GAP) digits = '';
+      if (event.timeStamp - lastTime > MAX_GAP) code = '';
       lastTime = event.timeStamp;
-      if (/^\d$/.test(event.key)) digits += event.key;
-      if (event.key === 'Enter' && digits.length >= 6) {
+      if (/^[a-z\d/-]$/i.test(event.key)) code += event.key;
+      if (event.key === 'Enter' && code.length >= 6) {
         event.preventDefault();
-        scan(digits);
-        digits = '';
+        scan(code);
+        code = '';
       }
     }
     document.addEventListener('keydown', onKeyDown, true);

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getSaree, listSarees, setSareeActive } from '../api/sarees.api.js';
+import { changeStock, getSaree, listSarees, setSareeActive } from '../api/sarees.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 
 export const useSarees = (params) => useQuery({
@@ -8,11 +8,31 @@ export const useSarees = (params) => useQuery({
   placeholderData: keepPreviousData,
 });
 
+export const useLowStock = () => useQuery({
+  queryKey: ['sarees', 'list', 'low'],
+  queryFn: () => listSarees({ stock: 'low', status: 'active', limit: 8 }),
+  refetchInterval: 60000,
+});
+
 export const useSaree = (id) => useQuery({
   queryKey: ['sarees', 'one', id],
   queryFn: () => getSaree(id),
   enabled: Boolean(id),
 });
+
+export function useChangeStock({ onSaved }) {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: changeStock,
+    onSuccess: (saree) => {
+      toast.success(`${saree.name}: ${saree.stock} in stock`);
+      onSaved();
+    },
+    onError: toast.error,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['sarees'] }),
+  });
+}
 
 export function useSetSareeActive() {
   const toast = useToast();

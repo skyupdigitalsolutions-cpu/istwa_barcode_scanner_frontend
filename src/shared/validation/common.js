@@ -1,11 +1,13 @@
 import { z } from 'zod';
+import { BARCODE_PATTERN, withSlashes } from '../constants/barcodes.js';
 import { isStateCode } from '../constants/states.js';
+import { indianToday } from '../utils/indianToday.js';
 
 // Used only when a rule has no message of its own.
 z.config({ customError: () => 'This value is not valid' });
 
 export const text = (label, max) =>
-  z.string(`${label} is required`).trim().min(1, `${label} is required`).max(max, `${label} is too long`);
+  z.string(`${label} is required`).trim().min(1, { error: `${label} is required`, abort: true }).max(max, `${label} is too long`);
 
 export const optional = (schema) =>
   z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), schema.optional());
@@ -13,7 +15,10 @@ export const optional = (schema) =>
 export const paise = (label) =>
   z.number(`${label} must be a number`).int(`${label} can have only 2 decimals`);
 
-export const barcode = z.string('Scan or enter a barcode').regex(/^\d{10}$/, 'Barcode must be 10 digits');
+export const barcode = z.string('Scan or enter a barcode').trim().toUpperCase().overwrite(withSlashes)
+  .regex(BARCODE_PATTERN, 'This is not a saree barcode. It looks like IST/SIL/001');
+export const day = z.iso.date({ error: 'Choose a valid date', abort: true });
+export const pastDay = day.refine((value) => value <= indianToday(), 'The date cannot be in the future');
 export const phone = z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number');
 export const hsn = z.string('HSN is required').trim().regex(/^(\d{4}|\d{6}|\d{8})$/, 'HSN must be 4, 6 or 8 digits');
 

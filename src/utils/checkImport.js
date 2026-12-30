@@ -1,16 +1,14 @@
-import { IMPORT_MAX_ROWS, MAX_LABELS, sareeSchema } from '#shared';
+import { MAX_LABELS, newSareeSchema, sellingPriceFor } from '#shared';
 import { formatPercent, toHundredths } from './numbers.js';
+import { readRows, toMoney, toText } from './readRows.js';
 
 const COLUMNS = {
-  sareename: 'name', name: 'name', sellingprice: 'price', price: 'price', mrp: 'mrp', hsncode: 'hsn', hsn: 'hsn',
+  sareename: 'name', name: 'name', sellingprice: 'price', price: 'price', purchaseprice: 'purchase_price', costprice: 'purchase_price', mrp: 'mrp', hsncode: 'hsn', hsn: 'hsn',
   gst: 'gst_bp', gstrate: 'gst_bp', fabric: 'fabric', colour: 'colour', color: 'colour', designcode: 'sku', sku: 'sku',
-  stickers: 'stickers',
+  stickers: 'stickers', stock: 'stock', stockpieces: 'stock', pieces: 'stock',
 };
-const REQUIRED = { name: 'Saree name', price: 'Selling price', hsn: 'HSN code', gst_bp: 'GST %' };
+const REQUIRED = { name: 'Saree name', price: 'Selling price', hsn: 'HSN code', gst_bp: 'GST %', fabric: 'Fabric', stock: 'Stock' };
 
-const toText = (cell) => (cell === null || cell === undefined ? '' : String(cell).trim());
-const toKey = (heading) => COLUMNS[toText(heading).toLowerCase().replace(/[^a-z]/g, '')];
-const toMoney = (cell) => toHundredths(toText(cell).replace(/^(₹|rs\.?)\s*/i, ''));
 
 // Accepts 5, "5%" and Excel's own percent cells, which arrive as 0.05.
 function toGst(cell, rates) {
@@ -19,10 +17,16 @@ function toGst(cell, rates) {
   return !rates.includes(value) && rates.includes(asPercentCell) ? asPercentCell : value;
 }
 
-const toSaree = (cells, rates) => ({
-  name: toText(cells.name), sku: toText(cells.sku), hsn: toText(cells.hsn), fabric: toText(cells.fabric),
-  colour: toText(cells.colour), price: toMoney(cells.price), mrp: toMoney(cells.mrp), gst_bp: toGst(cells.gst_bp, rates),
-});
+// Without a selling price, the margin from Settings is used.
+function toSaree(cells, rates, margins) {
+  const cost = toMoney(cells.purchase_price);
+  return {
+    name: toText(cells.name), sku: toText(cells.sku), hsn: toText(cells.hsn), fabric: toText(cells.fabric),
+    colour: toText(cells.colour), purchase_price: cost, price: toMoney(cells.price) ?? sellingPriceFor(cost, margins) ?? undefined,
+    mrp: toMoney(cells.mrp), gst_bp: toGst(cells.gst_bp, rates),
+    stock: toText(cells.stock) === '' ? undefined : Number(toText(cells.stock)),
+  };
+}
 
 function toStickers(cell) {
   const text = toText(cell);
@@ -32,14 +36,14 @@ function toStickers(cell) {
 }
 
 function checkRow(row, rates, seen) {
-  const result = sareeSchema.safeParse(row.values);
+  const result = newSareeSchema.safeParse(row.values);
   const problems = result.success ? [] : [...new Set(result.error.issues.map((issue) => issue.message))];
   if (result.success && !rates.includes(row.values.gst_bp)) {
     problems.push(`GST must be one of: ${rates.map(formatPercent).join(', ')} (see Settings)`);
   }
   if (row.stickers === null) problems.push(`Stickers must be a whole number from 0 to ${MAX_LABELS}`);
 
-  const marks = [['Same saree as', JSON.stringify(row.values).toLowerCase()],
+  const marks = [['Same saree as', JSON.stringify({ ...row.values, stock: undefined }).toLowerCase()],
     ...(row.values.sku ? [['Same design code as', `sku:${row.values.sku.toUpperCase()}`]] : [])];
   const repeat = marks.find(([, mark]) => seen.has(mark));
   if (repeat) problems.push(`${repeat[0]} row ${seen.get(repeat[1])}`);
@@ -48,22 +52,8 @@ function checkRow(row, rates, seen) {
 }
 
 // Turns the sheet into sarees and lists what is wrong in each row, in plain words.
-export function checkImport(table, rates) {
-  const headingAt = table.findIndex((cells) => cells.some((cell) => toText(cell) !== ''));
-  if (headingAt === -1) throw 'This file is empty. Download the Excel sheet, fill it, and choose it here.';
-  const keys = table[headingAt].map(toKey);
-  const missing = Object.keys(REQUIRED).filter((key) => !keys.includes(key)).map((key) => REQUIRED[key]);
-  if (missing.length > 0) throw `These columns are missing: ${missing.join(', ')}. Use the headings from the Excel sheet.`;
-
-  const rows = table.slice(headingAt + 1)
-    .map((cells, index) => ({ cells, number: headingAt + index + 2 }))
-    .filter(({ cells }) => cells.some((cell) => toText(cell) !== ''));
-  if (rows.length === 0) throw 'There are no sarees in this file yet.';
-  if (rows.length > IMPORT_MAX_ROWS) throw `This file has ${rows.length} sarees. Import at most ${IMPORT_MAX_ROWS} at once.`;
-
+export function checkImport(table, rates, margins) {
   const seen = new Map();
-  return rows.map(({ cells, number }) => {
-    const byKey = Object.fromEntries(keys.map((key, index) => [key, cells[index]]));
-    return checkRow({ number, values: toSaree(byKey, rates), stickers: toStickers(byKey.stickers) }, rates, seen);
-  });
+  return readRows(table, COLUMNS, REQUIRED).map(({ number, cells }) =>
+    checkRow({ number, values: toSaree(cells, rates, margins), stickers: toStickers(cells.stickers) }, rates, seen));
 }

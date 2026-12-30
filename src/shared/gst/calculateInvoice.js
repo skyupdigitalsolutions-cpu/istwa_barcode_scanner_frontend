@@ -1,5 +1,5 @@
 // Prices include GST. All amounts are whole paise; gst_bp 500 means 5%.
-export function calculateInvoice(lines, isInterState) {
+export function calculateInvoice(lines, isInterState, roundOff = true) {
   const out = lines.map((l) => {
     const amount = l.price * l.qty - l.discount;
     if (!Number.isInteger(l.qty) || l.qty < 1 || l.discount < 0 || amount < 0) {
@@ -13,7 +13,7 @@ export function calculateInvoice(lines, isInterState) {
   });
   const sum = (key) => out.reduce((total, l) => total + l[key], 0);
   const exact = sum('amount');
-  const total = Math.round(exact / 100) * 100;
+  const total = roundOff ? Math.round(exact / 100) * 100 : exact;
   return { lines: out, totals: { taxable: sum('taxable'), cgst: sum('cgst'),
     sgst: sum('sgst'), igst: sum('igst'), round_off: total - exact, total } };
 }

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cancelInvoice, changeInvoiceCustomer, getInvoice, listInvoices } from '../api/invoices.api.js';
+import { addPayment, cancelInvoice, changeInvoiceCustomer, getInvoice, listInvoices } from '../api/invoices.api.js';
+import { billName } from '#shared';
 import { useToast } from '../context/ToastContext.jsx';
 import { showServerErrors } from '../utils/showServerErrors.js';
 
@@ -20,11 +21,30 @@ export function useCancelInvoice({ onCancelled }) {
   return useMutation({
     mutationFn: cancelInvoice,
     onSuccess: async (invoice) => {
+      queryClient.invalidateQueries({ queryKey: ['sarees'] });
       await queryClient.invalidateQueries({ queryKey: ['invoices'] });
-      toast.success(`Invoice ${invoice.invoice_no} cancelled`);
+      toast.success(`${billName(invoice)} cancelled`);
       onCancelled();
     },
     onError: toast.error,
+  });
+}
+
+export function useAddPayment({ setErrors, onSaved }) {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: addPayment,
+    onSuccess: async (sale) => {
+      await queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      toast.success(sale.invoice_no ? `Fully paid. Invoice ${sale.invoice_no} generated.` : 'Payment saved');
+      onSaved(sale);
+    },
+    onError: (error) => {
+      const fields = error.response?.data?.fields ?? [];
+      if (fields.length > 0) setErrors(Object.fromEntries(fields.map(({ field, message }) => [field, message])));
+      else toast.error(error);
+    },
   });
 }
 
@@ -35,7 +55,7 @@ export function useChangeCustomer({ setError, onSaved }) {
     mutationFn: changeInvoiceCustomer,
     onSuccess: async (invoice) => {
       await queryClient.invalidateQueries({ queryKey: ['invoices'] });
-      toast.success(`Customer of ${invoice.invoice_no} changed`);
+      toast.success(`Customer of ${billName(invoice)} changed`);
       onSaved();
     },
     onError: (error) => {

@@ -20,14 +20,14 @@ import { useSettings } from '../hooks/useSettings.js';
 import { printPage } from '../utils/printPage.js';
 
 const MAX_AT_ONCE = 1000;
-const TEST_ENTRIES = [{ count: 1, saree: { _id: 'test', name: 'Test sticker', barcode: '1000000001',
-  price: 250000, mrp: 300000, fabric: 'Silk', colour: 'Red' } }];
+const TEST_ENTRIES = [{ count: 1, saree: { _id: 'test', name: 'Test sticker', barcode: 'IST/SIL/001',
+  price: 250000, mrp: 300000 } }];
 
 function LabelEditor({ firstEntries = [], defaultSize }) {
   const toast = useToast();
   const [entries, setEntries] = useState(firstEntries);
   const [size, setSize] = useState(defaultSize);
-  const [fields, setFields] = useState({ price: true, mrp: false, details: true });
+  const [fields, setFields] = useState({ price: true, mrp: false });
   const [preparing, setPreparing] = useState(null);
   const total = entries.reduce((sum, entry) => sum + entry.count, 0);
 

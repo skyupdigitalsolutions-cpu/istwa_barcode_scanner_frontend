@@ -7,6 +7,7 @@ import { loginSchema } from '#shared';
 import { login } from '../api/auth.api.js';
 import { Button } from '../components/ui/Button.jsx';
 import { RegisteredField } from '../components/ui/fields.jsx';
+import { Logo } from '../components/ui/Logo.jsx';
 import { PasswordInput } from '../components/ui/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../utils/getErrorMessage.js';
@@ -20,8 +21,8 @@ export function LoginPage() {
   if (user) return <Navigate to={state?.from ?? '/sarees'} replace />;
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      <div className="border-b-8 border-double border-zari bg-brand-900 px-6 py-10 text-white lg:flex lg:w-1/2 lg:items-end lg:border-r-8 lg:border-b-0 lg:p-14">
-        <p className="text-4xl font-semibold lg:text-6xl">ISTWA<br /><span className="text-zari">Saree</span></p>
+      <div className="border-b-8 border-double border-zari bg-white px-6 py-6 lg:grid lg:w-1/2 lg:place-items-center lg:border-r-8 lg:border-b-0 lg:p-14">
+        <Logo className="mx-auto h-40 lg:h-112" />
       </div>
       <main className="grid flex-1 place-items-start px-6 py-8 lg:place-items-center">
         <FormProvider {...form}>

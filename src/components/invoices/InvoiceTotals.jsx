@@ -1,9 +1,9 @@
-import { formatRupees } from '#shared';
+import { formatRupees, taxRows } from '#shared';
 
-export function InvoiceTotals({ totals, isInterState }) {
+export function InvoiceTotals({ lines, totals, isInterState }) {
   const rows = [
     ['Taxable value', totals.taxable],
-    ...(isInterState ? [['IGST', totals.igst]] : [['CGST', totals.cgst], ['SGST/UTGST', totals.sgst]]),
+    ...taxRows(lines, isInterState).map(({ label, amount }) => [label, amount]),
     ...(totals.round_off ? [['Round off', totals.round_off]] : []),
   ];
   return (

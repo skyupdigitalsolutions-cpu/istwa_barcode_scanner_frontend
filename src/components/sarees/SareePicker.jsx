@@ -4,6 +4,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
 import { useSarees } from '../../hooks/useSarees.js';
 import { getErrorMessage } from '../../utils/getErrorMessage.js';
 import { SearchInput } from '../ui/SearchInput.jsx';
+import { StockCount } from './StockCount.jsx';
 import { SareeSummary } from './SareeSummary.jsx';
 
 function Results({ search, onPick }) {
@@ -18,7 +19,10 @@ function Results({ search, onPick }) {
           <button type="button" onClick={() => onPick(saree)}
             className="flex w-full items-center justify-between gap-3 p-3 text-left hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600">
             <SareeSummary saree={saree} />
-            <span className="shrink-0 font-medium">{formatRupees(saree.price)}</span>
+            <span className="shrink-0 text-right">
+              <span className="block font-medium">{formatRupees(saree.price)}</span>
+              <span className="text-sm text-muted">Stock: <StockCount saree={saree} /></span>
+            </span>
           </button>
         </li>
       ))}

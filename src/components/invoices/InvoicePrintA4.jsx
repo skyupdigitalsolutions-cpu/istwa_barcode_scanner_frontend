@@ -1,9 +1,8 @@
-import { formatRupees, stateName } from '#shared';
+import { formatRupees } from '#shared';
 import { amountInWords } from '../../utils/amountInWords.js';
-import { formatDateTime } from '../../utils/formatDate.js';
 import { formatPercent } from '../../utils/numbers.js';
 import { InvoiceTotals } from './InvoiceTotals.jsx';
-import { CancelledNote, CustomerDetails, ShopDetails } from './InvoiceParts.jsx';
+import { BillNumber, CancelledNote, CustomerDetails, documentTitle, PaymentNote, ShopDetails } from './InvoiceParts.jsx';
 
 const HEADINGS = ['#', 'Item', 'HSN', 'Qty', 'Price', 'Discount', 'Taxable', 'GST', 'Amount'];
 
@@ -28,14 +27,11 @@ export function InvoicePrintA4({ invoice }) {
   return (
     <article className="page-invoice-a4 bg-white text-sm text-black">
       <CancelledNote invoice={invoice} />
-      <h2 className="mb-3 border-b-4 border-double border-zari pb-2 text-center text-xl font-bold">Tax Invoice</h2>
+      <h2 className="mb-3 border-b-4 border-double border-zari pb-2 text-center text-xl font-bold">{documentTitle(invoice)}</h2>
       <div className="mb-4 grid grid-cols-2 gap-6">
         <ShopDetails shop={invoice.shop} />
         <div className="text-right">
-          <p className="text-base font-bold">{invoice.invoice_no}</p>
-          <p>{formatDateTime(invoice.created_at)}</p>
-          {invoice.replaces_no && <p>Replaces invoice {invoice.replaces_no}</p>}
-          <p>Place of supply: {stateName(invoice.supply_state_code)} ({invoice.supply_state_code})</p>
+          <BillNumber invoice={invoice} />
         </div>
       </div>
       <div className="mb-4">
@@ -56,9 +52,10 @@ export function InvoicePrintA4({ invoice }) {
         <div>
           <p className="font-semibold">{amountInWords(invoice.totals.total)}</p>
           <p className="mt-2">Prices include GST. Tax payable on reverse charge: No</p>
+          <PaymentNote invoice={invoice} />
         </div>
         <div>
-          <InvoiceTotals totals={invoice.totals} isInterState={isInterState} />
+          <InvoiceTotals lines={invoice.lines} totals={invoice.totals} isInterState={isInterState} />
           <p className="mt-16 text-right">For {invoice.shop.name}<br />Authorised signature</p>
         </div>
       </div>

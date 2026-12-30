@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { billName } from '#shared';
 import { invoiceToDraft } from '../../hooks/invoiceDraft.js';
 import { hasSavedDraft, saveDraft } from '../../hooks/useInvoiceDraft.js';
 import { Button } from '../ui/Button.jsx';
@@ -11,11 +12,11 @@ export function CorrectItemsDialog({ invoice, onClose }) {
     navigate('/bill');
   }
   return (
-    <Modal title={`Correct items of ${invoice.invoice_no}?`} onClose={onClose}>
+    <Modal title={`Correct ${billName(invoice)}?`} onClose={onClose}>
       <ul className="flex list-disc flex-col gap-2 pl-5">
-        <li>The bill opens with the same items and prices. Change quantity, discount or sarees.</li>
-        <li>When you generate it, the corrected bill gets a new number and today&apos;s date.</li>
-        <li>Invoice {invoice.invoice_no} is then cancelled automatically. Until then, nothing changes.</li>
+        <li>The bill opens with the same items and prices. Change quantity, discount, sarees or payment.</li>
+        <li>When you save it, the corrected bill gets a new number and today&apos;s date.</li>
+        <li>{billName(invoice)} is then cancelled automatically. Until then, nothing changes.</li>
       </ul>
       <p className="mt-4 rounded-lg bg-warning-soft p-3 text-sm text-warning">
         If this invoice is already in a GST return, ask your accountant first. A credit note may be needed.

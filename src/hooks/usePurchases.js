@@ -1,0 +1,45 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createPurchase, listPurchases, removePurchase } from '../api/purchases.api.js';
+import { useToast } from '../context/ToastContext.jsx';
+import { showServerErrors } from '../utils/showServerErrors.js';
+
+export const usePurchases = (params) => useQuery({
+  queryKey: ['purchases', params],
+  queryFn: () => listPurchases(params),
+  placeholderData: keepPreviousData,
+});
+
+function useRefresh() {
+  const queryClient = useQueryClient();
+  return () => Promise.all([['purchases'], ['sarees']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+}
+
+export function useCreatePurchase({ setError, onSaved }) {
+  const toast = useToast();
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: createPurchase,
+    onSuccess: async (purchase) => {
+      await refresh();
+      toast.success(`${purchase.qty} pieces of ${purchase.name} added to stock`);
+      onSaved();
+    },
+    onError: (error) => {
+      if (!showServerErrors(error, setError)) toast.error(error);
+    },
+  });
+}
+
+export function useRemovePurchase({ onRemoved }) {
+  const toast = useToast();
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: removePurchase,
+    onSuccess: async () => {
+      await refresh();
+      toast.success('Purchase removed');
+    },
+    onError: toast.error,
+    onSettled: onRemoved,
+  });
+}

@@ -1,21 +1,36 @@
+import { billName, indianDate, indianToday, NOT_RECORDED, withSlashes } from '#shared';
 import { createId } from '../utils/createId.js';
 
 export const EMPTY_CUSTOMER = { name: '', phone: '', gstin: '', address: '', state_code: '' };
 
+export const PAID = 'paid';
+export const PENDING = 'pending';
+export const createPaymentRow = () => ({ method: 'cash', amount: undefined, date: indianToday(), received_by: '' });
+
+// round_off is null until someone changes it for this bill. Until then the choice in Settings is used.
 export const createDraft = () => ({
   request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', last: null, replaces: null,
+  round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
 });
 
-const toItem = (saree) => ({ barcode: saree.barcode, name: saree.name, price: saree.price,
-  gst_bp: saree.gst_bp, hsn: saree.hsn, photo_key: saree.photo_key });
+function oldPayments({ status, payments = [] }) {
+  const rows = payments.filter(({ method }) => method !== NOT_RECORDED).map((payment) => ({ method: payment.method,
+    amount: payment.amount, date: payment.date ?? indianDate(payment.at), received_by: payment.received_by ?? '' }));
+  return { status: status === 'pending' ? PENDING : PAID, rows: rows.length > 0 || status === 'pending' ? rows : [createPaymentRow()] };
+}
 
-// Items of a bill that is being corrected keep their old price.
+const toItem = (saree) => ({ barcode: saree.barcode, name: saree.name, price: saree.price,
+  gst_bp: saree.gst_bp, hsn: saree.hsn, photo_key: saree.photo_key, stock: saree.stock });
+
+// Items of a bill that is being corrected keep their old price. The server checks their stock.
 const update = (item, saree) => (item.fixed ? item : { ...item, ...toItem(saree) });
 
 export const invoiceToDraft = (invoice) => ({
   ...createDraft(),
-  replaces: { id: invoice._id, no: invoice.invoice_no },
-  items: invoice.lines.map((line) => ({ barcode: line.barcode, name: line.name, price: line.price, gst_bp: line.gst_bp,
+  replaces: { id: invoice._id, no: billName(invoice) },
+  round_off: invoice.rounded ?? true,
+  payment: oldPayments(invoice),
+  items: invoice.lines.map((line) => ({ barcode: withSlashes(line.barcode), name: line.name, price: line.price, gst_bp: line.gst_bp,
     hsn: line.hsn, qty: line.qty, discount: line.discount, fixed: true })),
   customer: { ...EMPTY_CUSTOMER, ...invoice.customer },
   delivery_state_code: invoice.supply_state_code === invoice.shop.state_code ? '' : invoice.supply_state_code,
@@ -26,7 +41,7 @@ function addSaree(draft, saree) {
   const items = found
     ? draft.items.map((item) => (item === found
       ? { ...update(item, saree), qty: Math.min(item.qty + 1, 999) } : item))
-    : [...draft.items, { ...toItem(saree), qty: 1, discount: 0 }];
+    : [...draft.items, { ...toItem(saree), qty: 1, discount: 0, discount_type: 'amount' }];
   return { ...draft, items, last: { barcode: saree.barcode, at: createId() } };
 }
 

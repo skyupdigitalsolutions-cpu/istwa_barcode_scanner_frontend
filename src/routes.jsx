@@ -20,6 +20,10 @@ const InvoicesPage = page(() => import('./pages/InvoicesPage.jsx'), 'InvoicesPag
 const InvoiceDetailPage = page(() => import('./pages/InvoiceDetailPage.jsx'), 'InvoiceDetailPage');
 const AccountPage = page(() => import('./pages/AccountPage.jsx'), 'AccountPage');
 const PhoneScannerPage = page(() => import('./pages/PhoneScannerPage.jsx'), 'PhoneScannerPage');
+const PurchasesPage = page(() => import('./pages/PurchasesPage.jsx'), 'PurchasesPage');
+const ImportPurchasesPage = page(() => import('./pages/ImportPurchasesPage.jsx'), 'ImportPurchasesPage');
+const NotesPage = page(() => import('./pages/NotesPage.jsx'), 'NotesPage');
+const ReportsPage = page(() => import('./pages/ReportsPage.jsx'), 'ReportsPage');
 const SettingsPage = page(() => import('./pages/SettingsPage.jsx'), 'SettingsPage');
 
 // Loads the other pages quietly after the first one, so they open even if the internet drops.
@@ -47,8 +51,12 @@ export function AppRoutes() {
           <Route path="/bill" element={<NewInvoicePage />} />
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
+          <Route path="/purchases" element={<PurchasesPage />} />
+          <Route path="/purchases/import" element={<ImportPurchasesPage />} />
+          <Route path="/notes" element={<NotesPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route element={<OwnerRoute />}>
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

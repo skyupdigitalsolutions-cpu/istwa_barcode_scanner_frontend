@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router';
 import { BarcodeImage } from '../components/sarees/BarcodeImage.jsx';
+import { StockCount } from '../components/sarees/StockCount.jsx';
 import { SareeForm } from '../components/sarees/SareeForm.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
@@ -14,6 +15,7 @@ function SareeBarcode({ saree }) {
         <BarcodeImage barcode={saree.barcode} />
         <BarcodeImage barcode={saree.barcode} type="qr" />
         <p className="text-muted">Barcode <span className="font-medium text-ink tabular-nums">{saree.barcode}</span></p>
+        <p className="text-muted">Stock <span className="font-medium text-ink"><StockCount saree={saree} /></span></p>
       </div>
     </Card>
   );
@@ -43,9 +45,9 @@ export function SareeFormPage() {
     <>
       <PageHeader title={id ? 'Edit saree' : 'Add saree'} />
       <QueryView query={settings}>
-        {({ gst_rates: gstRates }) => (id
-          ? <EditSaree key={id} id={id} gstRates={gstRates} onSaved={onSaved} />
-          : <SareeForm gstRates={gstRates} onSaved={onSaved} />)}
+        {({ gst_rates: gstRates, margin_rules: marginRules }) => (id
+          ? <EditSaree key={id} id={id} gstRates={gstRates} marginRules={marginRules} onSaved={onSaved} />
+          : <SareeForm gstRates={gstRates} marginRules={marginRules} onSaved={onSaved} />)}
       </QueryView>
     </>
   );

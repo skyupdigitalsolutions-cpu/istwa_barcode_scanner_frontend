@@ -3,6 +3,7 @@ import { ChangePasswordForm } from '../components/settings/ChangePasswordForm.js
 import { Button } from '../components/ui/Button.jsx';
 import { ButtonLink } from '../components/ui/ButtonLink.jsx';
 import { Card } from '../components/ui/Card.jsx';
+import { allowedItems, moreItems } from '../components/layout/navItems.js';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -11,6 +12,9 @@ export function AccountPage() {
   return (
     <>
       <PageHeader title="Account" />
+      <nav aria-label="More" className="mb-5 grid grid-cols-2 gap-3 md:hidden">
+        {allowedItems(moreItems, isOwner).map(({ to, label, icon }) => <ButtonLink key={to} to={to} variant="secondary" icon={icon} className="min-h-16">{label}</ButtonLink>)}
+      </nav>
       <div className="grid items-start gap-5 md:grid-cols-2">
         <Card>
           <p className="text-lg font-semibold">{user.name}</p>

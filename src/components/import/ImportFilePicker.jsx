@@ -2,12 +2,12 @@ import { Download, FileSpreadsheet } from 'lucide-react';
 import { Card } from '../ui/Card.jsx';
 import { buttonStyles } from '../ui/buttonStyles.js';
 
-export function ImportFilePicker({ error, onFile }) {
+export function ImportFilePicker({ help, sheet, error, onFile }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <Card title="1. Fill the Excel sheet">
-        <p className="mb-4 text-muted">One saree in each row, up to 1,000 rows. Barcodes are created automatically.</p>
-        <a href="/istwa-saree-import.xlsx" download className={buttonStyles('secondary')}>
+        <p className="mb-4 text-muted">{help}</p>
+        <a href={sheet} download className={buttonStyles('secondary')}>
           <Download aria-hidden className="size-5" /> Download Excel sheet
         </a>
       </Card>

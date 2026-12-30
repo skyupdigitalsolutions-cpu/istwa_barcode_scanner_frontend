@@ -1,14 +1,15 @@
 import { expect, test } from 'vitest';
 import { calculateInvoice, isValidGstin } from '#shared';
-import { createDraft, draftReducer, invoiceToDraft } from '../hooks/invoiceDraft.js';
+import { createDraft, createPaymentRow, draftReducer, invoiceToDraft, PENDING } from '../hooks/invoiceDraft.js';
 import { cn } from '../utils/cn.js';
+import { checkPurchases } from '../utils/checkPurchases.js';
 import { checkImport } from '../utils/checkImport.js';
 import { amountInWords } from '../utils/amountInWords.js';
 import { getErrorMessage } from '../utils/getErrorMessage.js';
 import { checkDraft, previewInvoice } from '../utils/invoiceDraftRules.js';
 import { fromHundredths, toHundredths } from '../utils/numbers.js';
 
-const silk = { barcode: '1000000001', name: 'Silk', price: 250000, gst_bp: 500 };
+const silk = { barcode: 'IST/SIL/001', name: 'Silk', price: 250000, gst_bp: 500, stock: 9 };
 const add = (draft, saree) => draftReducer(draft, { type: 'add', saree });
 
 test('rupees to paise without decimal errors', () => {
@@ -48,7 +49,14 @@ test('large bills need customer details, and discounts have a limit', () => {
   const draft = add(createDraft(), { ...silk, price: 5000000 });
   expect(checkDraft(draft, 5000000, 1000).errors['customer.name']).toMatch(/required/);
   const discounted = draftReducer(add(createDraft(), silk), { type: 'change', barcode: silk.barcode, values: { discount: 25001 } });
-  expect(checkDraft(discounted, 224999, 1000).errors['items.0.discount']).toBe('Highest discount: ₹250.00');
+  expect(checkDraft(discounted, 224999, 1000).errors['items.0.discount']).toBe('Highest discount: ₹250.00 (10%)');
+});
+
+test('a bill cannot have more pieces than the stock', () => {
+  const draft = add(add(createDraft(), { ...silk, stock: 1 }), { ...silk, stock: 1 });
+  expect(checkDraft(draft, 500000, 1000).errors['items.0.qty']).toBe('Only 1 in stock');
+  const notCounted = add(createDraft(), { ...silk, stock: undefined });
+  expect(checkDraft(notCounted, 250000, 1000).isValid).toBe(true);
 });
 
 test('GSTIN check digit', () => {
@@ -67,25 +75,28 @@ test('label font size is kept beside a text colour', () => {
 });
 
 test('import understands Excel values and explains problems', () => {
-  const heads = ['Saree name *', 'Selling price *', 'HSN code *', 'GST % *', 'MRP', 'Fabric', 'Colour', 'Design code', 'Stickers'];
+  const heads = ['Saree name *', 'Selling price *', 'HSN code *', 'GST % *', 'MRP', 'Fabric', 'Colour', 'Design code', 'Stickers', 'Stock *', 'Purchase price'];
   const rows = checkImport([heads,
-    ['Silk', 24500, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10],
-    ['Cotton', '₹2,499.50', '5208', '5%', null, null, null, null, null],
-    ['Percent cell', 1000, '5208', 0.05],
+    ['Silk', 24500, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10, 25],
+    ['Cotton', '₹2,499.50', '5208', '5%', null, 'Cotton', null, null, null, 3],
+    ['Percent cell', 1000, '5208', 0.05, null, 'Linen', null, null, null, 0],
     [null, null, null, null],
-    ['', 'abc', '50', 12],
-    ['Other', 900, '5208', 5, 800, '', '', 'KS-1', 1.5],
-    ['Wrong rate', 900, '5208', 12],
-    ['Cotton', '2499.5', '5208', 5]], [500, 1800]);
+    ['', 'abc', '50', 12, null, '12', null, null, null, 1.5],
+    ['Other', 900, '5208', 5, 800, 'Net', '', 'KS-1', 1.5, 1],
+    ['Wrong rate', 900, '5208', 12, null, 'Silk', null, null, null, 1],
+    ['Cotton', '2499.5', '5208', 5, null, 'Cotton', null, null, null, 8],
+    ['By margin', null, '5208', 5, null, 'Silk', null, null, null, 1, 617]], [500, 1800], [{ from: 0, type: 'percent', value: 4000 }]);
+  expect(rows[7]).toMatchObject({ problems: [], saree: { price: 86400, purchase_price: 61700 } });
   expect(rows.slice(0, 3).map((row) => [row.saree.price, row.saree.gst_bp, row.stickers, row.problems.length]))
     .toEqual([[2450000, 500, 10, 0], [249950, 500, 1, 0], [100000, 500, 1, 0]]);
   expect(rows[0].saree.hsn).toBe('5007');
   expect(rows[3].number).toBe(6);
-  expect(rows[3].problems).toEqual(['Saree name is required', 'Selling price must be a number', 'HSN must be 4, 6 or 8 digits']);
+  expect(rows[3].problems).toEqual(['Saree name is required', 'Selling price must be a number', 'HSN must be 4, 6 or 8 digits',
+    'Fabric needs at least 3 English letters, for the barcode', 'Enter the stock as a whole number']);
   expect(rows[4].problems).toEqual(['Selling price cannot be above MRP', 'Stickers must be a whole number from 0 to 500', 'Same design code as row 2']);
   expect(rows[5].problems[0]).toMatch(/GST must be one of: 5%, 18%/);
   expect(rows[6].problems).toEqual(['Same saree as row 3']);
-  expect(() => checkImport([['Name', 'Price']], [500])).toThrow(expect.stringContaining('HSN code, GST %'));
+  expect(() => checkImport([['Name', 'Price']], [500])).toThrow(expect.stringContaining('HSN code, GST %, Fabric, Stock'));
 });
 
 test('a bill being corrected keeps its old prices', () => {
@@ -96,4 +107,45 @@ test('a bill being corrected keeps its old prices', () => {
   expect(draft.items).toMatchObject([{ qty: 3, price: 250000 }]);
   expect(draft.customer).toMatchObject({ name: 'Asha', phone: '' });
   expect(checkDraft(draft, 750000, 1000).values.replaces).toBe(invoice._id);
+});
+
+test('a discount in percent follows the quantity', () => {
+  const draft = draftReducer(add(add(createDraft(), silk), silk), { type: 'change', barcode: silk.barcode, values: { discount_type: 'percent', percent: 1000 } });
+  expect(previewInvoice(draft, '27').lines[0].amount).toBe(450000);
+  const { values, isValid } = checkDraft(draft, 450000, 1000);
+  expect(isValid).toBe(true);
+  expect(values.items[0]).toEqual({ barcode: silk.barcode, qty: 2, discount: 50000 });
+  expect(values.payments).toMatchObject([{ method: 'cash', amount: 450000 }]);
+});
+
+test('two payment methods share the total, and round off can be switched off', () => {
+  const upi = { ...createPaymentRow(), method: 'upi', amount: 100000 };
+  const draft = { ...add(createDraft(), { ...silk, price: 250050 }), round_off: false };
+  expect(previewInvoice(draft, '27').totals.total).toBe(250050);
+  draft.payment.rows.push(upi);
+  expect(checkDraft(draft, 250050, 1000).values.payments.map((p) => p.amount)).toEqual([150050, 100000]);
+  upi.amount = 300000;
+  expect(checkDraft(draft, 250050, 1000).errors.payments).toMatch(/more than the total/);
+});
+
+test('a pending sale needs a name and less than the total', () => {
+  const draft = { ...add(createDraft(), silk), payment: { status: PENDING, rows: [] } };
+  expect(checkDraft(draft, 250000, 1000).errors['customer.name']).toMatch(/who has to pay/);
+  draft.customer = { ...draft.customer, name: 'Asha' };
+  expect(checkDraft(draft, 250000, 1000)).toMatchObject({ isValid: true, values: { payments: [] } });
+  draft.payment.rows = [{ ...createPaymentRow(), amount: 250000 }];
+  expect(checkDraft(draft, 250000, 1000).errors.payments).toMatch(/full amount/);
+});
+
+test('purchase import understands Indian dates and repeats', () => {
+  const rows = checkPurchases([['Purchase date *', 'Saree code *', 'Pieces *', 'Purchase price', 'Supplier', 'Purchase invoice no.', 'Note'],
+    [new Date('2026-12-13T00:00:00Z'), 'IST/COT/001', 8, 617, 'SS', 'SS/26-27/1858', null],
+    ['13-12-2026', 'IST/COT/001', 8, 617, 'SS', 'SS/26-27/1858', ''],
+    ['7.1.2026', 'ks-1', '4'], ['27-Dec-2025', 'KS-1', 0], ['31-02-2026', '', 1.5], ['1/1/2999', 'KS-1', 1]]);
+  expect(rows[0].purchase).toMatchObject({ date: '2026-12-13', qty: 8, price: 61700 });
+  expect(rows[1].problems[0]).toMatch(/Same purchase as row 2/);
+  expect(rows[2].purchase).toEqual({ date: '2026-01-07', code: 'KS-1', qty: 4 });
+  expect(rows[3]).toMatchObject({ values: { date: '2025-12-27' }, problems: ['Pieces must be at least 1'] });
+  expect(rows[4].problems).toEqual(['Choose a valid date', 'Saree code is required', 'Pieces must be a whole number']);
+  expect(rows[5].problems).toEqual(['The date cannot be in the future']);
 });

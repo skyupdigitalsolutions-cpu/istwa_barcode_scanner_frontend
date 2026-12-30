@@ -8,19 +8,21 @@ import { photoUrl } from '../../utils/photoUrl.js';
 import { LABEL_SIZE_OPTIONS } from '../labels/labelSizes.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
-import { ControlledField, RegisteredField } from '../ui/fields.jsx';
+import { CheckboxField, ControlledField, RegisteredField } from '../ui/fields.jsx';
 import { HundredthsInput } from '../ui/HundredthsInput.jsx';
 import { PhotoUpload } from '../ui/PhotoUpload.jsx';
 import { Select } from '../ui/Select.jsx';
 import { Textarea } from '../ui/Textarea.jsx';
+import { WholeNumberInput } from '../ui/WholeNumberInput.jsx';
 import { GstRatesField } from './GstRatesField.jsx';
+import { MarginRulesField } from './MarginRulesField.jsx';
 
 const states = STATES.map(({ code, name }) => ({ value: code, label: `${name} (${code})` }));
 const papers = [{ value: 'a4', label: 'A4 page' }, { value: 'receipt', label: '80 mm receipt' }];
 
 function toFormValues(settings) {
   const { logo_key: _, ...fields } = DEFAULT_SETTINGS;
-  return Object.fromEntries(Object.keys(fields).map((key) => [key, settings[key] ?? '']));
+  return Object.fromEntries(Object.keys(fields).map((key) => [key, settings[key] ?? (key === 'low_stock_limit' ? undefined : '')]));
 }
 
 export function ShopSettingsForm({ settings }) {
@@ -51,8 +53,11 @@ export function ShopSettingsForm({ settings }) {
             <RegisteredField name="invoice_prefix" label="Invoice number starts with" required maxLength={4} className="uppercase" />
             <RegisteredField as={Select} name="invoice_paper" label="Invoice paper" options={papers} />
             <RegisteredField as={Select} name="label_size" label="Sticker size" options={LABEL_SIZE_OPTIONS} />
+            <ControlledField as={WholeNumberInput} name="low_stock_limit" label="Stock alert: pieces left" hint="The bell shows sarees with this many pieces or fewer. Leave empty for no alerts." />
+            <CheckboxField name="round_off" label="Round off bills to a whole rupee" />
           </div>
         </Card>
+        <Card title="Margins for the selling price"><MarginRulesField /></Card>
         <div><Button type="submit" icon={Save} loading={save.isPending}>Save settings</Button></div>
       </form>
     </FormProvider>

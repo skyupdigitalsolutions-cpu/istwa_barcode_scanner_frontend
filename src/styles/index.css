@@ -3,12 +3,13 @@
 @theme {
   --font-sans: system-ui, sans-serif;
 
-  --color-brand-50: oklch(0.97 0.02 350);
-  --color-brand-100: oklch(0.93 0.05 350);
-  --color-brand-600: oklch(0.5 0.19 355);
-  --color-brand-700: oklch(0.43 0.17 355);
-  --color-brand-900: oklch(0.27 0.09 355);
-  --color-zari: oklch(0.78 0.12 85);
+  /* Maroon and gold of the ISTWA logo. */
+  --color-brand-50: #fbf3f2;
+  --color-brand-100: #f3dcd9;
+  --color-brand-600: #7c1321;
+  --color-brand-700: #640d19;
+  --color-brand-900: #3b0810;
+  --color-zari: #d1932a;
   --color-surface: var(--color-white);
   --color-canvas: var(--color-stone-50);
   --color-ink: var(--color-stone-900);
@@ -28,7 +29,9 @@
   --spacing-label-md-h: 30mm;
   --spacing-label-lg-w: 60mm;
   --spacing-label-lg-h: 40mm;
-  --spacing-code128-w: 27.5mm;
+  --spacing-code128-w: 44mm;
+  --spacing-code128-narrow-w: 36mm;
+  --spacing-code128-old-w: 27.5mm;
   --spacing-code128-h: 9mm;
   --spacing-qr: 14.5mm;
   --spacing-receipt: 72mm;

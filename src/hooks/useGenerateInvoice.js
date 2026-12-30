@@ -1,15 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { billName } from '#shared';
 import { createInvoice } from '../api/invoices.api.js';
 import { findSareeByBarcode } from '../api/sarees.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 
-const NOT_CONFIRMED = 'We could not confirm the invoice. Click Generate again; it will not be created twice.';
+const NOT_CONFIRMED = 'We could not confirm that the bill was saved. Click the button again; it will not be saved twice.';
 
 export function useGenerateInvoice({ items, dispatch, onGenerated }) {
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  async function refreshPrices() {
+  async function refreshItems() {
     const results = await Promise.allSettled(items.map((item) => findSareeByBarcode(item.barcode)));
     dispatch({ type: 'refresh', sarees: results.filter((r) => r.value).map((r) => r.value) });
   }
@@ -19,15 +20,15 @@ export function useGenerateInvoice({ items, dispatch, onGenerated }) {
     onSuccess: (invoice) => {
       queryClient.setQueryData(['invoices', 'one', invoice._id], invoice);
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
-      toast.success(invoice.replaces_no
-        ? `Invoice ${invoice.invoice_no} generated. ${invoice.replaces_no} is cancelled.`
-        : `Invoice ${invoice.invoice_no} generated`);
+      queryClient.invalidateQueries({ queryKey: ['sarees'] });
+      const saved = invoice.invoice_no ? `Invoice ${invoice.invoice_no} generated` : `${billName(invoice)} saved, payment pending`;
+      toast.success(invoice.replaces_no ? `${saved}. ${invoice.replaces_no} is cancelled.` : saved);
       dispatch({ type: 'clear' });
       onGenerated(invoice);
     },
     onError: async (error) => {
       const code = error.response?.data?.code;
-      if (code === 'PRICE_CHANGED') await refreshPrices();
+      if (code === 'PRICE_CHANGED' || code === 'NOT_ENOUGH_STOCK') await refreshItems();
       if (code === 'REQUEST_ALREADY_USED') dispatch({ type: 'new-request' });
       toast.error(error.request && !error.response && navigator.onLine ? NOT_CONFIRMED : error);
     },

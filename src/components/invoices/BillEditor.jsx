@@ -3,11 +3,13 @@ import { Eye, ReceiptIndianRupee } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { formatRupees } from '#shared';
 import { useToast } from '../../context/ToastContext.jsx';
+import { PENDING } from '../../hooks/invoiceDraft.js';
 import { useGenerateInvoice } from '../../hooks/useGenerateInvoice.js';
 import { useInvoiceDraft } from '../../hooks/useInvoiceDraft.js';
 import { usePhoneScanner } from '../../hooks/usePhoneScanner.js';
 import { useScanSaree } from '../../hooks/useScanSaree.js';
 import { playBeep } from '../../utils/playBeep.js';
+import { soldOutMessage } from '../../utils/stock.js';
 import { checkDraft, previewInvoice, toPreviewInvoice } from '../../utils/invoiceDraftRules.js';
 import { SareePicker } from '../sarees/SareePicker.jsx';
 import { CameraScanner } from '../scanner/CameraScanner.jsx';
@@ -15,11 +17,13 @@ import { PhoneConnection } from '../scanner/PhoneConnection.jsx';
 import { ScanInput } from '../scanner/ScanInput.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
+import { Checkbox } from '../ui/Checkbox.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
 import { CorrectionNote } from './CorrectionNote.jsx';
 import { CustomerFields } from './CustomerFields.jsx';
 import { InvoiceLines } from './InvoiceLines.jsx';
 import { InvoicePreview } from './InvoicePreview.jsx';
+import { PaymentFields } from './PaymentFields.jsx';
 import { InvoiceTotals } from './InvoiceTotals.jsx';
 
 export function BillEditor({ settings }) {
@@ -30,21 +34,35 @@ export function BillEditor({ settings }) {
   const [camera, setCamera] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState(null);
-  const add = (saree) => dispatch({ type: 'add', saree });
+  function add(saree) {
+    const isInBill = draft.items.some((item) => item.barcode === saree.barcode);
+    if (saree.stock === 0 && !isInBill) throw soldOutMessage(saree);
+    dispatch({ type: 'add', saree });
+  }
+  function pick(saree) {
+    try {
+      add(saree);
+    } catch (problem) {
+      toast.error(problem);
+    }
+  }
   const scan = useScanSaree(add);
 
-  const { lines, totals, isInterState } = previewInvoice(draft, settings.state_code);
-  const check = checkDraft(draft, totals.total, settings.max_discount_bp);
+  const bill = { ...draft, round_off: draft.round_off ?? settings.round_off };
+  const isPending = draft.payment.status === PENDING;
+  const buttonText = isPending ? 'Save sale' : 'Generate invoice';
+  const { lines, totals, isInterState } = previewInvoice(bill, settings.state_code);
+  const check = checkDraft(bill, totals.total, settings.max_discount_bp);
   const errors = attempt > 0 ? check.errors : {};
   const generate = useGenerateInvoice({ items: draft.items, dispatch,
-    onGenerated: (invoice) => navigate(`/invoices/${invoice._id}`, { state: { print: true } }) });
+    onGenerated: (invoice) => navigate(`/invoices/${invoice._id}`, { state: { print: Boolean(invoice.invoice_no) } }) });
 
   const phone = usePhoneScanner((saree) => {
     if (generate.isPending) return toast.warning(`${saree.name} was scanned while the bill was being saved. Scan it again.`);
     // The bill has changed, so an open preview would be wrong.
     setPreview(null);
     playBeep(true);
-    return add(saree);
+    return pick(saree);
   });
 
   useEffect(() => {
@@ -59,10 +77,10 @@ export function BillEditor({ settings }) {
 
   const submit = () => ifValid(() => generate.mutate(check.values, { onError: () => setPreview(null) }));
   const openPreview = () => ifValid(() =>
-    setPreview(toPreviewInvoice({ draft, values: check.values, lines, totals, settings })));
+    setPreview(toPreviewInvoice({ draft: bill, values: check.values, lines, totals, settings })));
   const button = (
     <Button icon={ReceiptIndianRupee} loading={generate.isPending} onClick={submit} className="w-full">
-      <span>Generate<span className="max-md:sr-only"> invoice</span></span>
+      {isPending ? buttonText : <span>Generate<span className="max-md:sr-only"> invoice</span></span>}
     </Button>
   );
   const lastName = draft.items.find((item) => item.barcode === draft.last?.barcode)?.name;
@@ -74,14 +92,18 @@ export function BillEditor({ settings }) {
         <ScanInput onScan={scan} onOpenCamera={() => setCamera(true)} />
         <PhoneConnection phone={phone} />
         {camera && <CameraScanner onScan={scan} onClose={() => setCamera(false)} lastName={lastName} />}
-        <SareePicker onPick={add} />
+        <SareePicker onPick={pick} />
         <InvoiceLines draft={draft} lines={lines} errors={errors} dispatch={dispatch} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 md:col-span-2">
         <CustomerFields key={draft.request_id} draft={draft} total={totals.total} shopState={settings.state_code} errors={errors}
           onChange={(values) => dispatch({ type: 'details', values })} />
+        <PaymentFields payment={draft.payment} total={totals.total} errors={errors}
+          onChange={(payment) => dispatch({ type: 'details', values: { payment } })} />
         <Card>
-          <InvoiceTotals totals={totals} isInterState={isInterState} />
+          <InvoiceTotals lines={lines} totals={totals} isInterState={isInterState} />
+          <Checkbox label="Round off to a whole rupee" checked={bill.round_off}
+            onChange={(event) => dispatch({ type: 'details', values: { round_off: event.target.checked } })} />
           <div className="mt-4 hidden flex-col gap-2 md:flex">
             <Button variant="secondary" icon={Eye} onClick={openPreview}>Preview bill</Button>
             {button}
@@ -94,7 +116,7 @@ export function BillEditor({ settings }) {
         {button}
       </div>
       {preview && (
-        <InvoicePreview invoice={preview} paper={settings.invoice_paper} generating={generate.isPending}
+        <InvoicePreview invoice={preview} paper={settings.invoice_paper} buttonText={buttonText} generating={generate.isPending}
           onGenerate={submit} onClose={() => setPreview(null)} />
       )}
     </div>

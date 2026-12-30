@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Plus, Printer } from 'lucide-react';
 import { useLocation, useParams } from 'react-router';
+import { billName } from '#shared';
 import { InvoiceActions } from '../components/invoices/InvoiceActions.jsx';
 import { InvoiceDocument } from '../components/invoices/InvoiceDocument.jsx';
 import { InvoiceHistory } from '../components/invoices/InvoiceHistory.jsx';
+import { PaymentsCard } from '../components/invoices/PaymentsCard.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { ButtonLink } from '../components/ui/ButtonLink.jsx';
 import { Card } from '../components/ui/Card.jsx';
@@ -21,7 +23,7 @@ function InvoiceView({ invoice, defaultPaper }) {
   const { state } = useLocation();
   const [paper, setPaper] = useState(defaultPaper);
   const toast = useToast();
-  const print = useEffectEvent(() => printPage(invoice.invoice_no).catch(toast.error));
+  const print = useEffectEvent(() => printPage(billName(invoice)).catch(toast.error));
   const shouldPrint = useRef(Boolean(state?.print));
 
   useEffect(() => {
@@ -33,12 +35,15 @@ function InvoiceView({ invoice, defaultPaper }) {
 
   return (
     <>
-      <PageHeader title={invoice.invoice_no}>
+      <PageHeader title={billName(invoice)}>
+        {invoice.invoice_no && <>
         <Select aria-label="Paper" className="w-28" options={papers} value={paper} onChange={(event) => setPaper(event.target.value)} />
-        <Button icon={Printer} onClick={() => printPage(invoice.invoice_no).catch(toast.error)}>Print or save PDF</Button>
+        <Button icon={Printer} onClick={() => printPage(billName(invoice)).catch(toast.error)}>Print or save PDF</Button>
+        </>}
         <ButtonLink to="/bill" variant="secondary" icon={Plus}>New bill</ButtonLink>
         <InvoiceActions invoice={invoice} />
       </PageHeader>
+      <PaymentsCard invoice={invoice} />
       <Card className="print:rounded-none print:border-0 print:p-0">
         <InvoiceDocument invoice={invoice} paper={paper} />
       </Card>

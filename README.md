@@ -100,3 +100,8 @@ Cloudflare serves the website and `cloudflare/worker.js` sends `/api` to the bac
 2. `npx wrangler@4 login`, then `npm run deploy`. It shows the address of the website.
 3. `npx wrangler@4 secret put PROXY_SECRET` and enter a long random value.
 4. In the backend set the same `PROXY_SECRET`, set `APP_ORIGIN` to the website address, and leave `FRONTEND_DIR` empty.
+
+## 10. Logo and colours
+
+The logo is `public/istwa-logo.svg` and the browser icon is `public/icon.svg`. The maroon and gold colours are at the top
+of `src/styles/index.css`. A logo chosen in Settings is used on bills instead.

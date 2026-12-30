@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Printer, Save } from 'lucide-react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { sareeSchema } from '#shared';
+import { FormProvider, useForm, useFormContext, useWatch } from 'react-hook-form';
+import { BARCODE_PREFIX, fabricCode, formatRupees, newSareeSchema, sareeSchema, sellingPriceFor } from '#shared';
 import { useSaveSaree } from '../../hooks/useSaveSaree.js';
 import { formatPercent } from '../../utils/numbers.js';
 import { photoUrl } from '../../utils/photoUrl.js';
@@ -15,15 +15,37 @@ import { Select } from '../ui/Select.jsx';
 
 const toNumber = { setValueAs: (value) => (value === '' ? undefined : Number(value)) };
 
+// The barcode of a saved saree never changes, because its stickers are already printed.
+function FabricField({ isNew }) {
+  const code = fabricCode(useWatch({ name: 'fabric' }));
+  return <RegisteredField name="fabric" label="Fabric" required maxLength={50} placeholder="Silk"
+    hint={isNew ? `Barcode will start with ${BARCODE_PREFIX}/${code ?? 'SIL'}` : undefined} />;
+}
+
+// Fills in the selling price from the margin of this price range in Settings. It can still be changed.
+function PurchasePriceField({ rules }) {
+  const { setValue } = useFormContext();
+  const selling = sellingPriceFor(useWatch({ name: 'purchase_price' }), rules);
+  return (
+    <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price"
+      hint={selling === null ? undefined : `With your margin, the selling price is ${formatRupees(selling)}`}
+      onValue={(cost) => {
+        const price = sellingPriceFor(cost, rules);
+        if (price !== null) setValue('price', price, { shouldValidate: true });
+      }} />
+  );
+}
+
 const toFormValues = (saree) => ({
-  name: saree?.name ?? '', sku: saree?.sku ?? '', price: saree?.price, mrp: saree?.mrp ?? undefined,
+  name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, price: saree?.price, mrp: saree?.mrp ?? undefined,
   hsn: saree?.hsn ?? '', gst_bp: saree?.gst_bp ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
+  ...(!saree && { stock: '' }),
 });
 
-export function SareeForm({ saree, gstRates, onSaved }) {
+export function SareeForm({ saree, gstRates, marginRules, onSaved }) {
   const [photo, setPhoto] = useState(null);
   const [photoError, setPhotoError] = useState(null);
-  const form = useForm({ resolver: zodResolver(sareeSchema), defaultValues: toFormValues(saree) });
+  const form = useForm({ resolver: zodResolver(saree ? sareeSchema : newSareeSchema), defaultValues: toFormValues(saree) });
   const save = useSaveSaree({ setError: form.setError, onSaved });
   const submit = (andPrint) => form.handleSubmit((values) => save.mutate({ id: saree?._id, values, photo, andPrint }));
   const rates = gstRates.map((rate) => ({ value: rate, label: formatPercent(rate) }));
@@ -36,13 +58,15 @@ export function SareeForm({ saree, gstRates, onSaved }) {
             <div className="md:col-span-2">
               <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Kanchipuram Silk" />
             </div>
+            <PurchasePriceField rules={marginRules} />
             <ControlledField as={MoneyInput} name="price" label="Selling price (with GST)" required />
             <ControlledField as={MoneyInput} name="mrp" label="MRP" />
             <RegisteredField name="hsn" label="HSN code" required inputMode="numeric" maxLength={8} />
             <RegisteredField as={Select} name="gst_bp" label="GST rate" required rules={toNumber}
               options={rates} placeholder="Choose" />
-            <RegisteredField name="fabric" label="Fabric" maxLength={50} />
+            <FabricField isNew={!saree} />
             <RegisteredField name="colour" label="Colour" maxLength={50} />
+            {!saree && <RegisteredField name="stock" label="Stock (pieces)" required rules={toNumber} inputMode="numeric" maxLength={6} />}
             <RegisteredField name="sku" label="Design code" maxLength={30} />
           </div>
         </Card>

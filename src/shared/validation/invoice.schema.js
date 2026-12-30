@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { sumPayments } from '../constants/payments.js';
 import { barcode, gstin, optional, paise, phone, recordId, stateCode } from './common.js';
+import { paymentSchema } from './payment.schema.js';
 
 // CGST Rule 46: from ₹50,000 the customer's name, address and state are needed.
 export const LARGE_INVOICE = 5000000;
@@ -40,12 +42,18 @@ export const invoiceSchema = z
         .min(1, 'Quantity must be at least 1').max(999, 'Quantity cannot be above 999'),
       discount: paise('Discount').min(0, 'Discount cannot be negative'),
     })).min(1, 'Scan at least one saree').max(100, 'An invoice can have 100 items at most'),
+    round_off: z.boolean().default(true),
+    // Empty or less than the total: the sale is saved with its payment pending.
+    payments: z.array(paymentSchema).max(10, 'A bill can have 10 payments at most').default([]),
     expected_total: paise('Total').min(0),
   })
   .superRefine((invoice, ctx) => {
     const { customer, items } = invoice;
     const isNeeded = invoice.expected_total >= LARGE_INVOICE || Boolean(invoice.delivery_state_code);
     checkCustomer(ctx, customer, isNeeded, ['customer']);
+    if (sumPayments(invoice.payments) > invoice.expected_total) {
+      ctx.addIssue({ code: 'custom', path: ['payments'], message: 'The payments are more than the total' });
+    }
     if (new Set(items.map((i) => i.barcode)).size !== items.length) {
       ctx.addIssue({ code: 'custom', path: ['items'], message: 'The same saree is listed twice' });
     }

@@ -18,12 +18,12 @@ export function InvoiceActions({ invoice }) {
   if (invoice.replaced_by_id) {
     return <ButtonLink to={`/invoices/${invoice.replaced_by_id}`} variant="secondary" icon={ArrowRight}>Open corrected bill</ButtonLink>;
   }
-  if (!isOwner || invoice.status !== 'active') return null;
+  if (!isOwner || invoice.status === 'cancelled') return null;
   return (
     <>
       <Button variant="secondary" icon={UserPen} onClick={() => setOpen('customer')}>Edit customer</Button>
-      <Button variant="secondary" icon={ListRestart} onClick={() => setOpen('items')}>Correct items</Button>
-      <Button variant="secondary" icon={Ban} onClick={() => setOpen('cancel')}>Cancel invoice</Button>
+      <Button variant="secondary" icon={ListRestart} onClick={() => setOpen('items')}>Correct bill</Button>
+      <Button variant="secondary" icon={Ban} onClick={() => setOpen('cancel')}>{invoice.invoice_no ? 'Cancel invoice' : 'Cancel sale'}</Button>
       {Dialog && <Dialog invoice={invoice} onClose={() => setOpen(null)} />}
     </>
   );
