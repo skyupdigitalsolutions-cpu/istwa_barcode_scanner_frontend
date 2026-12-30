@@ -1,0 +1,60 @@
+import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Save } from 'lucide-react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { DEFAULT_SETTINGS, settingsSchema, STATES } from '#shared';
+import { useSaveSettings } from '../../hooks/useSettings.js';
+import { photoUrl } from '../../utils/photoUrl.js';
+import { LABEL_SIZE_OPTIONS } from '../labels/labelSizes.js';
+import { Button } from '../ui/Button.jsx';
+import { Card } from '../ui/Card.jsx';
+import { ControlledField, RegisteredField } from '../ui/fields.jsx';
+import { HundredthsInput } from '../ui/HundredthsInput.jsx';
+import { PhotoUpload } from '../ui/PhotoUpload.jsx';
+import { Select } from '../ui/Select.jsx';
+import { Textarea } from '../ui/Textarea.jsx';
+import { GstRatesField } from './GstRatesField.jsx';
+
+const states = STATES.map(({ code, name }) => ({ value: code, label: `${name} (${code})` }));
+const papers = [{ value: 'a4', label: 'A4 page' }, { value: 'receipt', label: '80 mm receipt' }];
+
+function toFormValues(settings) {
+  const { logo_key: _, ...fields } = DEFAULT_SETTINGS;
+  return Object.fromEntries(Object.keys(fields).map((key) => [key, settings[key] ?? '']));
+}
+
+export function ShopSettingsForm({ settings }) {
+  const [logo, setLogo] = useState(null);
+  const [logoError, setLogoError] = useState(null);
+  const form = useForm({ resolver: zodResolver(settingsSchema), defaultValues: toFormValues(settings) });
+  const save = useSaveSettings({ setError: form.setError });
+
+  return (
+    <FormProvider {...form}>
+      <form noValidate className="flex flex-col gap-5"
+        onSubmit={form.handleSubmit((values) => save.mutate({ values, logo }, { onSuccess: () => setLogo(null) }))}>
+        <Card title="Shop">
+          <div className="grid gap-4 md:grid-cols-2">
+            <RegisteredField name="name" label="Shop name" required maxLength={100} />
+            <RegisteredField name="phone" label="Mobile number" inputMode="tel" maxLength={10} />
+            <RegisteredField name="gstin" label="GSTIN" required maxLength={15} className="uppercase" />
+            <RegisteredField as={Select} name="state_code" label="State" required options={states} placeholder="Choose a state" />
+            <RegisteredField as={Textarea} name="address" label="Address" required maxLength={250} />
+            <PhotoUpload label="Logo" file={logo} error={logoError} onSelect={setLogo} onError={setLogoError}
+              currentUrl={settings.logo_key && photoUrl(settings.logo_key)} />
+          </div>
+        </Card>
+        <Card title="Billing and labels">
+          <div className="grid gap-4 md:grid-cols-2">
+            <GstRatesField />
+            <ControlledField as={HundredthsInput} name="max_discount_bp" label="Highest discount (%)" required />
+            <RegisteredField name="invoice_prefix" label="Invoice number starts with" required maxLength={4} className="uppercase" />
+            <RegisteredField as={Select} name="invoice_paper" label="Invoice paper" options={papers} />
+            <RegisteredField as={Select} name="label_size" label="Sticker size" options={LABEL_SIZE_OPTIONS} />
+          </div>
+        </Card>
+        <div><Button type="submit" icon={Save} loading={save.isPending}>Save settings</Button></div>
+      </form>
+    </FormProvider>
+  );
+}

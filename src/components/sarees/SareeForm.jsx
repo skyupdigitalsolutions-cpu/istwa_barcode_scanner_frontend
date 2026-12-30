@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Printer, Save } from 'lucide-react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { sareeSchema } from '#shared';
+import { useSaveSaree } from '../../hooks/useSaveSaree.js';
+import { formatPercent } from '../../utils/numbers.js';
+import { photoUrl } from '../../utils/photoUrl.js';
+import { Button } from '../ui/Button.jsx';
+import { Card } from '../ui/Card.jsx';
+import { ControlledField, RegisteredField } from '../ui/fields.jsx';
+import { MoneyInput } from '../ui/MoneyInput.jsx';
+import { PhotoUpload } from '../ui/PhotoUpload.jsx';
+import { Select } from '../ui/Select.jsx';
+
+const toNumber = { setValueAs: (value) => (value === '' ? undefined : Number(value)) };
+
+const toFormValues = (saree) => ({
+  name: saree?.name ?? '', sku: saree?.sku ?? '', price: saree?.price, mrp: saree?.mrp ?? undefined,
+  hsn: saree?.hsn ?? '', gst_bp: saree?.gst_bp ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
+});
+
+export function SareeForm({ saree, gstRates, onSaved }) {
+  const [photo, setPhoto] = useState(null);
+  const [photoError, setPhotoError] = useState(null);
+  const form = useForm({ resolver: zodResolver(sareeSchema), defaultValues: toFormValues(saree) });
+  const save = useSaveSaree({ setError: form.setError, onSaved });
+  const submit = (andPrint) => form.handleSubmit((values) => save.mutate({ id: saree?._id, values, photo, andPrint }));
+  const rates = gstRates.map((rate) => ({ value: rate, label: formatPercent(rate) }));
+
+  return (
+    <FormProvider {...form}>
+      <form noValidate onSubmit={submit(false)} className="grid gap-5 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Kanchipuram Silk" />
+            </div>
+            <ControlledField as={MoneyInput} name="price" label="Selling price (with GST)" required />
+            <ControlledField as={MoneyInput} name="mrp" label="MRP" />
+            <RegisteredField name="hsn" label="HSN code" required inputMode="numeric" maxLength={8} />
+            <RegisteredField as={Select} name="gst_bp" label="GST rate" required rules={toNumber}
+              options={rates} placeholder="Choose" />
+            <RegisteredField name="fabric" label="Fabric" maxLength={50} />
+            <RegisteredField name="colour" label="Colour" maxLength={50} />
+            <RegisteredField name="sku" label="Design code" maxLength={30} />
+          </div>
+        </Card>
+        <div className="flex flex-col gap-5">
+          <Card>
+            <PhotoUpload label="Photo" file={photo} error={photoError} onSelect={setPhoto} onError={setPhotoError}
+              currentUrl={saree?.photo_key && photoUrl(saree.photo_key)} />
+          </Card>
+          <div className="flex flex-col gap-2">
+            <Button type="submit" icon={Save} loading={save.isPending}>Save</Button>
+            <Button variant="secondary" icon={Printer} disabled={save.isPending} onClick={submit(true)}>Save and print sticker</Button>
+          </div>
+        </div>
+      </form>
+    </FormProvider>
+  );
+}
