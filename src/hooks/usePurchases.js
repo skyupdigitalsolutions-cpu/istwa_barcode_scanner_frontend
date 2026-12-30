@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPurchase, listPurchases, removePurchase } from '../api/purchases.api.js';
+import { formatRupees } from '#shared';
 import { useToast } from '../context/ToastContext.jsx';
 import { showServerErrors } from '../utils/showServerErrors.js';
 
@@ -22,6 +23,7 @@ export function useCreatePurchase({ setError, onSaved }) {
     onSuccess: async (purchase) => {
       await refresh();
       toast.success(`${purchase.qty} pieces of ${purchase.name} added to stock`);
+      if (purchase.new_selling_price) toast.warning(`${purchase.name} now sells for ${formatRupees(purchase.new_selling_price)}. Please print new stickers.`);
       onSaved();
     },
     onError: (error) => {

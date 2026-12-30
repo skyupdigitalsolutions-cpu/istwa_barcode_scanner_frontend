@@ -13,12 +13,12 @@ export function RegisteredField({ as: Control = Input, name, label, required, hi
   );
 }
 
-export function ControlledField({ as: Control, name, label, required, hint, onValue, ...props }) {
+export function ControlledField({ as: Control, name, label, required, hint, ...props }) {
   const { control } = useFormContext();
   return (
     <Controller control={control} name={name} render={({ field: { ref, ...input }, fieldState }) => (
       <FormField label={label} required={required} hint={hint} error={fieldState.error?.message}>
-        {(field) => <Control {...field} {...props} {...input} ref={ref} onChange={(value) => { input.onChange(value); onValue?.(value); }} />}
+        {(field) => <Control {...field} {...props} {...input} ref={ref} />}
       </FormField>
     )} />
   );

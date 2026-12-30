@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Printer, Save } from 'lucide-react';
-import { FormProvider, useForm, useFormContext, useWatch } from 'react-hook-form';
-import { BARCODE_PREFIX, fabricCode, formatRupees, newSareeSchema, sareeSchema, sellingPriceFor } from '#shared';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { BARCODE_PREFIX, fabricCode, newSareeSchema, sareeSchema, sellingPriceFor } from '#shared';
 import { useSaveSaree } from '../../hooks/useSaveSaree.js';
 import { formatPercent } from '../../utils/numbers.js';
 import { photoUrl } from '../../utils/photoUrl.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 import { ControlledField, RegisteredField } from '../ui/fields.jsx';
+import { FormField } from '../ui/FormField.jsx';
 import { MoneyInput } from '../ui/MoneyInput.jsx';
 import { PhotoUpload } from '../ui/PhotoUpload.jsx';
 import { Select } from '../ui/Select.jsx';
@@ -22,22 +23,25 @@ function FabricField({ isNew }) {
     hint={isNew ? `Barcode will start with ${BARCODE_PREFIX}/${code ?? 'SIL'}` : undefined} />;
 }
 
-// Fills in the selling price from the margin of this price range in Settings. It can still be changed.
-function PurchasePriceField({ rules }) {
-  const { setValue } = useFormContext();
-  const selling = sellingPriceFor(useWatch({ name: 'purchase_price' }), rules);
+// The selling price is worked out from the purchase price and the margin in Settings. Nobody types it.
+// A saved saree keeps its price while its purchase price stays the same, because its stickers are printed.
+function PriceFields({ saree, rules }) {
+  const cost = useWatch({ name: 'purchase_price' });
+  const isUnchanged = saree && (cost ?? null) === (saree.purchase_price ?? null);
+  const selling = isUnchanged ? saree.price : sellingPriceFor(cost, rules);
+  const hint = selling === null && cost ? 'No margin is set for this purchase price. Add it in Settings.' : 'Worked out from your margin in Settings';
   return (
-    <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price"
-      hint={selling === null ? undefined : `With your margin, the selling price is ${formatRupees(selling)}`}
-      onValue={(cost) => {
-        const price = sellingPriceFor(cost, rules);
-        if (price !== null) setValue('price', price, { shouldValidate: true });
-      }} />
+    <>
+      <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price" required={!saree || saree.purchase_price !== null} />
+      <FormField label="Selling price (with GST)" hint={hint}>
+        {(field) => <MoneyInput {...field} value={selling ?? undefined} disabled onChange={() => {}} />}
+      </FormField>
+    </>
   );
 }
 
 const toFormValues = (saree) => ({
-  name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, price: saree?.price, mrp: saree?.mrp ?? undefined,
+  name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, mrp: saree?.mrp ?? undefined,
   hsn: saree?.hsn ?? '', gst_bp: saree?.gst_bp ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
   ...(!saree && { stock: '' }),
 });
@@ -58,8 +62,7 @@ export function SareeForm({ saree, gstRates, marginRules, onSaved }) {
             <div className="md:col-span-2">
               <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Kanchipuram Silk" />
             </div>
-            <PurchasePriceField rules={marginRules} />
-            <ControlledField as={MoneyInput} name="price" label="Selling price (with GST)" required />
+            <PriceFields saree={saree} rules={marginRules} />
             <ControlledField as={MoneyInput} name="mrp" label="MRP" />
             <RegisteredField name="hsn" label="HSN code" required inputMode="numeric" maxLength={8} />
             <RegisteredField as={Select} name="gst_bp" label="GST rate" required rules={toNumber}

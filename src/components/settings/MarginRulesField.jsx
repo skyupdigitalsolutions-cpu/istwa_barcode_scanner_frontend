@@ -27,7 +27,7 @@ export function MarginRulesField() {
   };
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-muted">Choose a margin for each range of purchase prices. When you enter a purchase price, the selling price (with GST) is filled in for you.</p>
+      <p className="text-muted">Choose a margin for each range of purchase prices. The selling price (with GST) is always worked out from it. A changed margin is used for new sarees and new purchase prices; sarees that are already saved keep their price.</p>
       {fields.map((field, index) => (
         <div key={field.id} className="flex items-start gap-1 border-b border-line pb-4">
           <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">

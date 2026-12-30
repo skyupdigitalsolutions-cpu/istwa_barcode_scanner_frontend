@@ -74,10 +74,11 @@ test('label font size is kept beside a text colour', () => {
   expect(cn('px-4', 'px-2')).toBe('px-2');
 });
 
-test('import understands Excel values and explains problems', () => {
-  const heads = ['Saree name *', 'Selling price *', 'HSN code *', 'GST % *', 'MRP', 'Fabric', 'Colour', 'Design code', 'Stickers', 'Stock *', 'Purchase price'];
+test('import understands Excel values, explains problems and works out the selling price', () => {
+  const heads = ['Saree name *', 'Purchase price *', 'HSN code *', 'GST % *', 'MRP', 'Fabric', 'Colour', 'Design code', 'Stickers', 'Stock *', 'Selling price'];
+  const margins = [{ from: 0, to: 2000000, type: 'percent', value: 4000 }];
   const rows = checkImport([heads,
-    ['Silk', 24500, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10, 25],
+    ['Silk', 617, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10, 25, 99],
     ['Cotton', '₹2,499.50', '5208', '5%', null, 'Cotton', null, null, null, 3],
     ['Percent cell', 1000, '5208', 0.05, null, 'Linen', null, null, null, 0],
     [null, null, null, null],
@@ -85,18 +86,19 @@ test('import understands Excel values and explains problems', () => {
     ['Other', 900, '5208', 5, 800, 'Net', '', 'KS-1', 1.5, 1],
     ['Wrong rate', 900, '5208', 12, null, 'Silk', null, null, null, 1],
     ['Cotton', '2499.5', '5208', 5, null, 'Cotton', null, null, null, 8],
-    ['By margin', null, '5208', 5, null, 'Silk', null, null, null, 1, 617]], [500, 1800], [{ from: 0, type: 'percent', value: 4000 }]);
-  expect(rows[7]).toMatchObject({ problems: [], saree: { price: 86400, purchase_price: 61700 } });
-  expect(rows.slice(0, 3).map((row) => [row.saree.price, row.saree.gst_bp, row.stickers, row.problems.length]))
-    .toEqual([[2450000, 500, 10, 0], [249950, 500, 1, 0], [100000, 500, 1, 0]]);
-  expect(rows[0].saree.hsn).toBe('5007');
+    ['No margin', 30000, '5208', 5, null, 'Silk', null, null, null, 1]], [500, 1800], margins);
+  expect(rows.slice(0, 3).map((row) => [row.saree.purchase_price, row.selling, row.saree.gst_bp, row.stickers, row.problems.length]))
+    .toEqual([[61700, 86400, 500, 10, 0], [249950, 350000, 500, 1, 0], [100000, 140000, 500, 1, 0]]);
+  expect(rows[0].saree).toMatchObject({ hsn: '5007' });
+  expect(rows[0].saree).not.toHaveProperty('price');
   expect(rows[3].number).toBe(6);
-  expect(rows[3].problems).toEqual(['Saree name is required', 'Selling price must be a number', 'HSN must be 4, 6 or 8 digits',
-    'Fabric needs at least 3 English letters, for the barcode', 'Enter the stock as a whole number']);
-  expect(rows[4].problems).toEqual(['Selling price cannot be above MRP', 'Stickers must be a whole number from 0 to 500', 'Same design code as row 2']);
+  expect(rows[3].problems).toEqual(['Saree name is required', 'HSN must be 4, 6 or 8 digits',
+    'Fabric needs at least 3 English letters, for the barcode', 'Enter the purchase price', 'Enter the stock as a whole number']);
+  expect(rows[4].problems).toEqual(['MRP is below the selling price of ₹1,260.00', 'Stickers must be a whole number from 0 to 500', 'Same design code as row 2']);
   expect(rows[5].problems[0]).toMatch(/GST must be one of: 5%, 18%/);
   expect(rows[6].problems).toEqual(['Same saree as row 3']);
-  expect(() => checkImport([['Name', 'Price']], [500])).toThrow(expect.stringContaining('HSN code, GST %, Fabric, Stock'));
+  expect(rows[7].problems).toEqual(['No margin is set for ₹30,000.00. Add it in Settings first']);
+  expect(() => checkImport([['Name', 'Purchase price']], [500])).toThrow(expect.stringContaining('HSN code, GST %, Fabric, Stock'));
 });
 
 test('a bill being corrected keeps its old prices', () => {
