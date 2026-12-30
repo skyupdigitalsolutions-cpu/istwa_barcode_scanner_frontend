@@ -1,8 +1,7 @@
 {
-  "name": "istwa-saree",
+  "name": "istwa-barcode-scanner-frontend",
   "main": "./cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["request_signal_passthrough"],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
