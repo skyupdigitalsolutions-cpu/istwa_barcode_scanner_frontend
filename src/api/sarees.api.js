@@ -4,6 +4,7 @@ import { http, uploadPhoto } from './httpClient.js';
 export const listSarees = (params) => http.get('/sarees', { params });
 export const getSaree = (id) => http.get(`/sarees/${id}`);
 export const findSareeByBarcode = (barcode) => http.get(`/sarees/barcode/${withDashes(barcode)}`);
+export const findSareeByBarcodeOnce = (barcode, signal) => http.get(`/sarees/barcode/${withDashes(barcode)}`, { signal });
 export const saveSaree = ({ id, values }) =>
   (id ? http.put(`/sarees/${id}`, values) : http.post('/sarees', values));
 export const setSareeActive = ({ id, active }) => http.patch(`/sarees/${id}/active`, { active });

@@ -1,11 +1,10 @@
-import { billName, formatRupees, stateName } from '#shared';
+import { billName, documentTitle, isWithGst, formatRupees, invoiceTotalRows, stateName } from '#shared';
 import { cn } from '../../utils/cn.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { formatShortDate } from '../../utils/formatDate.js';
-import { invoiceTotalRows } from '../../utils/invoiceTotalRows.js';
-import { photoUrl } from '../../utils/photoUrl.js';
+import { SavedPicture } from '../ui/SavedPicture.jsx';
 import { InvoiceItemsTable } from './InvoiceItemsTable.jsx';
-import { CancelledNote, CustomerDetails, documentTitle, PaymentNote, ShopLogo } from './InvoiceParts.jsx';
+import { CancelledNote, CustomerDetails, PaymentNote, ShopLogo } from './InvoiceParts.jsx';
 
 const BAND = 'print-colour bg-brand-700 font-bold text-white';
 
@@ -40,7 +39,7 @@ function BillFacts({ invoice, isInterState }) {
 }
 
 function Totals({ invoice, isInterState }) {
-  const rows = invoiceTotalRows({ lines: invoice.lines, totals: invoice.totals, isInterState, gstAdded: invoice.gst_added });
+  const rows = invoiceTotalRows({ lines: invoice.lines, totals: invoice.totals, isInterState, gstAdded: invoice.gst_added, withGst: isWithGst(invoice) });
   return (
     <div className="break-inside-avoid">
       <div className="grid grid-cols-2 items-center gap-4 py-2">
@@ -57,12 +56,20 @@ function Totals({ invoice, isInterState }) {
   );
 }
 
+// Very light, so every number stays easy to read. On paper it is repeated on every page.
+function Watermark({ shop }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-8 print:fixed">
+      <ShopLogo shop={shop} className="h-96 max-w-none" />
+    </div>
+  );
+}
+
 function Signature({ shop, current }) {
-  const key = shop.signature_key ?? current?.signature_key;
   return (
     <div className="flex flex-col items-end font-bold">
       <p>For {shop.name}</p>
-      {key ? <img src={photoUrl(key)} alt="Signature" className="my-1 h-16 max-w-48 object-contain" /> : <div className="h-12" />}
+      <SavedPicture keys={[shop.signature_key, current?.signature_key]} alt="Signature" className="my-1 h-16 max-w-48 object-contain" instead={<div className="h-12" />} />
       <p>Authorized Signatory</p>
     </div>
   );
@@ -84,7 +91,8 @@ export function InvoicePrintA4({ invoice }) {
   const { data: current } = useSettings();
   const contact = { phone: current?.phone ?? invoice.shop.phone, website: current?.website ?? invoice.shop.website, email: current?.email ?? invoice.shop.email };
   return (
-    <article className="page-invoice-a4 flex flex-col bg-white px-0.5 text-sm text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
+    <article className="page-invoice-a4 relative flex flex-col bg-white px-0.5 text-sm text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
+      <Watermark shop={invoice.shop} />
       <CancelledNote invoice={invoice} />
       <Header invoice={invoice} />
       <div className="flex justify-between gap-6 px-1 pt-2 pb-6">

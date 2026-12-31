@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Card.jsx';
 import { allowedItems, moreItems } from '../components/layout/navItems.js';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { formatDateTime } from '../utils/formatDate.js';
 
 export function AccountPage() {
   const { user, isOwner, signOut } = useAuth();
@@ -26,6 +27,7 @@ export function AccountPage() {
         </Card>
         <ChangePasswordForm />
       </div>
+      <p className="mt-5 text-sm text-muted">Website version: {formatDateTime(import.meta.env.VITE_BUILT_AT)}</p>
     </>
   );
 }

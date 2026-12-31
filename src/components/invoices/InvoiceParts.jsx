@@ -1,13 +1,15 @@
 import { billName, formatRupees, NOT_RECORDED, paymentLabel, stateName, sumPayments } from '#shared';
 import { cn } from '../../utils/cn.js';
 import { formatDateTime } from '../../utils/formatDate.js';
-import { photoUrl } from '../../utils/photoUrl.js';
+import { useSettings } from '../../hooks/useSettings.js';
 import { Logo } from '../ui/Logo.jsx';
+import { SavedPicture } from '../ui/SavedPicture.jsx';
 
-// The shop's own logo from Settings, or the ISTWA logo.
+// The logo from Settings, or the one the bill was made with. The ISTWA logo is used when neither can be shown.
 export function ShopLogo({ shop, wide, className }) {
+  const { data: current } = useSettings();
   const style = cn('max-w-72 object-contain', className);
-  return shop.logo_key ? <img src={photoUrl(shop.logo_key)} alt="" className={style} /> : <Logo wide={wide} className={style} />;
+  return <SavedPicture keys={[current?.logo_key, shop.logo_key]} alt="" className={style} instead={<Logo wide={wide} className={style} />} />;
 }
 
 export function ShopDetails({ shop }) {
@@ -36,9 +38,6 @@ export function CustomerDetails({ customer }) {
     </div>
   );
 }
-
-// A sale is a tax invoice only after it is fully paid.
-export const documentTitle = (invoice) => (invoice.invoice_no ? 'Tax Invoice' : 'Sale: payment pending');
 
 export function BillNumber({ invoice }) {
   return (

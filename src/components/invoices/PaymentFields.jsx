@@ -1,29 +1,14 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { formatRupees } from '#shared';
 import { createPaymentRow, PAID, PENDING } from '../../hooks/invoiceDraft.js';
-import { cn } from '../../utils/cn.js';
 import { firstAmount } from '../../utils/paymentRules.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
+import { ChoiceButtons } from '../ui/ChoiceButtons.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
 import { PaymentRow } from './PaymentRow.jsx';
 
 const CHOICES = [{ value: PAID, label: 'Paid' }, { value: PENDING, label: 'Payment pending' }];
-
-function StatusChoice({ value, onChange }) {
-  return (
-    <fieldset className="grid grid-cols-2 gap-2">
-      <legend className="sr-only">Payment status</legend>
-      {CHOICES.map((choice) => (
-        <label key={choice.value} className={cn('flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-2 text-center has-focus-visible:outline-2 has-focus-visible:outline-brand-600',
-          value === choice.value ? 'border-brand-600 bg-brand-50 font-medium text-brand-600' : 'border-field')}>
-          <input type="radio" name="payment-status" className="sr-only" checked={value === choice.value} onChange={() => onChange(choice.value)} />
-          {choice.label}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
 
 export function PaymentFields({ payment, total, errors, onChange }) {
   const { status, rows } = payment;
@@ -37,7 +22,7 @@ export function PaymentFields({ payment, total, errors, onChange }) {
   return (
     <Card title="Payment">
       <div className="flex flex-col gap-4">
-        <StatusChoice value={status} onChange={setStatus} />
+        <ChoiceButtons legend="Payment status" name="payment-status" choices={CHOICES} value={status} onChange={setStatus} />
         {!isPaid && (
           <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
             The sarees are counted as sold. The invoice is generated when the full amount is paid.

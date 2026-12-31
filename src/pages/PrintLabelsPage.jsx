@@ -28,7 +28,7 @@ function LabelEditor({ firstEntries = [], defaultSize }) {
   const toast = useToast();
   const [entries, setEntries] = useState(firstEntries);
   const [size, setSize] = useState(defaultSize);
-  const [fields, setFields] = useState({ name: defaultSize !== A4_SHEET, price: true, mrp: false });
+  const [fields, setFields] = useState({ name: defaultSize !== A4_SHEET, price: true, mrp: true });
   const isSheet = size === A4_SHEET;
   const [preparing, setPreparing] = useState(null);
   const total = entries.reduce((sum, entry) => sum + entry.count, 0);
@@ -38,7 +38,7 @@ function LabelEditor({ firstEntries = [], defaultSize }) {
   const setCount = (id, count) => setEntries((now) => now.map((entry) => (entry.saree._id === id ? { ...entry, count } : entry)));
   const remove = (id) => setEntries((now) => now.filter((entry) => entry.saree._id !== id));
 
-  // An A4 page shows only price, barcode and code, unless the name is ticked.
+  // An A4 page shows only prices, barcode and code, unless the name is ticked.
   function changeSize(next) {
     setSize(next);
     setFields((now) => ({ ...now, name: next !== A4_SHEET }));

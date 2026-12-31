@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, LoaderCircle } from 'lucide-react';
 import { CameraScanner } from '../components/scanner/CameraScanner.jsx';
 import { PhoneCodeForm } from '../components/scanner/PhoneCodeForm.jsx';
 import { usePhoneCamera } from '../hooks/usePhoneCamera.js';
@@ -11,13 +11,13 @@ export function PhoneScannerPage() {
       {!token && <PhoneCodeForm problem={problem} connecting={connecting} onConnect={connect} />}
       {token && (
         <>
-          <CameraScanner onScan={scan} lastName={scans[0]?.name} />
+          <CameraScanner onScan={scan} lastName={scans.find((item) => !item.sending)?.name} />
           <section>
-            <h2 className="mb-2 font-medium">Sent to the computer ({scans.length})</h2>
+            <h2 className="mb-2 font-medium">Sent to the computer ({scans.filter((item) => !item.sending).length})</h2>
             {scans.length === 0 && <p className="text-muted">Scan a saree sticker to start.</p>}
             <ul className="divide-y divide-line">
-              {scans.map(({ id, name }) => (
-                <li key={id} className="flex items-center gap-2 py-2"><Check aria-hidden className="size-5 shrink-0 text-success" /><span className="break-words">{name}</span></li>
+              {scans.map(({ id, name, sending }) => (
+                <li key={id} className="flex items-center gap-2 py-2">{sending ? <LoaderCircle aria-label="Sending" className="size-5 shrink-0 animate-spin text-muted" /> : <Check aria-hidden className="size-5 shrink-0 text-success" />}<span className="break-words">{name}</span></li>
               ))}
             </ul>
           </section>

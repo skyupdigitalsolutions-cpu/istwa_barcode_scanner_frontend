@@ -1,10 +1,9 @@
-import { formatRupees } from '#shared';
-import { invoiceTotalRows } from '../../utils/invoiceTotalRows.js';
+import { formatRupees, invoiceTotalRows } from '#shared';
 
-export function InvoiceTotals({ lines, totals, isInterState, gstAdded }) {
+export function InvoiceTotals({ lines, totals, isInterState, gstAdded, withGst }) {
   return (
     <dl className="flex flex-col gap-1.5">
-      {invoiceTotalRows({ lines, totals, isInterState, gstAdded }).map(([label, value]) => (
+      {invoiceTotalRows({ lines, totals, isInterState, gstAdded, withGst }).map(([label, value]) => (
         <div key={label} className="flex justify-between gap-4 text-muted">
           <dt>{label}</dt>
           <dd className="tabular-nums">{formatRupees(value)}</dd>

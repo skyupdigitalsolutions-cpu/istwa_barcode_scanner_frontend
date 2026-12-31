@@ -11,8 +11,8 @@ export const createPaymentRow = () => ({ method: 'cash', amount: undefined, date
 // gst_added is set only for a bill that is being corrected: it keeps its way of adding GST.
 // round_off is null until someone changes it for this bill. Until then the choice in Settings is used.
 export const createDraft = () => ({
-  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, last: null, replaces: null,
-  gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
+  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, send_whatsapp: false, last: null, replaces: null,
+  with_gst: true, gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
 });
 
 function oldPayments({ status, payments = [] }) {
@@ -27,30 +27,42 @@ const toItem = (saree) => ({ barcode: saree.barcode, name: saree.name, price: sa
 // Items of a bill that is being corrected keep their old price. The server checks their stock.
 const update = (item, saree) => (item.fixed ? item : { ...item, ...toItem(saree) });
 
+// An item typed by hand has no barcode, so it gets a key of its own in the draft.
+const manualKey = () => `manual-${createId()}`;
+
 export const invoiceToDraft = (invoice) => ({
   ...createDraft(),
   replaces: { id: invoice._id, no: billName(invoice) },
   round_off: invoice.rounded ?? true,
   gst_added: invoice.gst_added ?? false,
+  with_gst: invoice.with_gst ?? true,
   payment: oldPayments(invoice),
-  items: invoice.lines.map((line) => ({ barcode: withDashes(line.barcode), name: line.name, price: line.price, gst_bp: line.gst_bp,
+  items: invoice.lines.map((line) => ({ barcode: line.manual ? manualKey() : withDashes(line.barcode),
+    ...(line.manual && { manual: true, is_saree: line.is_saree }), name: line.name, price: line.price,
+    gst_bp: invoice.with_gst === false ? undefined : line.gst_bp,
     hsn: line.hsn, qty: line.qty, discount: line.discount, fixed: true })),
   customer: { ...EMPTY_CUSTOMER, ...invoice.customer },
   delivery_state_code: invoice.supply_state_code === invoice.shop.state_code ? '' : invoice.supply_state_code,
 });
 
-function addSaree(draft, saree) {
+function addSaree(draft, saree, qty = 1) {
   const found = draft.items.find((item) => item.barcode === saree.barcode);
   const items = found
     ? draft.items.map((item) => (item === found
-      ? { ...update(item, saree), qty: Math.min(item.qty + 1, 999) } : item))
-    : [...draft.items, { ...toItem(saree), qty: 1, discount: 0, discount_type: 'amount' }];
+      ? { ...update(item, saree), qty: Math.min(item.qty + qty, 999) } : item))
+    : [...draft.items, { ...toItem(saree), qty, discount: 0, discount_type: 'amount' }];
   return { ...draft, items, last: { barcode: saree.barcode, at: createId() } };
+}
+
+function addManual(draft, values) {
+  const barcode = manualKey();
+  return { ...draft, items: [...draft.items, { ...values, barcode, manual: true, discount: 0, discount_type: 'amount' }], last: { barcode, at: createId() } };
 }
 
 export function draftReducer(draft, action) {
   switch (action.type) {
-    case 'add': return addSaree(draft, action.saree);
+    case 'add': return addSaree(draft, action.saree, action.qty);
+    case 'add-manual': return addManual(draft, action.values);
     case 'change': return { ...draft, items: draft.items.map((item) =>
       (item.barcode === action.barcode ? { ...item, ...action.values } : item)) };
     case 'remove': return { ...draft, items: draft.items.filter((item) => item.barcode !== action.barcode) };

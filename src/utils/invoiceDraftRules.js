@@ -17,12 +17,17 @@ export function previewInvoice(draft, shopState) {
   return { ...calculateInvoice(lines, isInterState, { roundOff: draft.round_off ?? true, gstAdded: draft.gst_added ?? false }), isInterState };
 }
 
+// Only a paid bill has an invoice to send.
+export const willSend = (draft) => draft.send_whatsapp && draft.payment.status !== PENDING;
+
 export const toRequest = (draft, total) => ({
   request_id: draft.request_id,
   replaces: draft.replaces?.id,
   customer: draft.customer,
   delivery_state_code: draft.delivery_state_code,
-  items: draft.items.map((item) => ({ barcode: item.barcode, qty: item.qty, discount: discountOf(item), gst_bp: item.gst_bp })),
+  items: draft.items.map((item) => ({ ...(item.manual
+    ? { manual: { name: item.name, hsn: item.hsn ?? undefined, price: item.price, is_saree: item.is_saree } } : { barcode: item.barcode }), qty: item.qty, discount: discountOf(item), gst_bp: draft.with_gst ? item.gst_bp : undefined })),
+  with_gst: draft.with_gst,
   round_off: draft.round_off ?? true,
   payments: toPayments(draft.payment, total),
   expected_total: total,
@@ -34,6 +39,7 @@ export function checkDraft(draft, total, maxDiscount) {
   const errors = { ...checkPayment(draft, total) };
   // Shown together with a missing date, not only after it.
   if (draft.follow_up && !draft.customer.phone.trim()) errors['customer.phone'] = 'A follow-up needs the mobile number';
+  if (willSend(draft) && !draft.customer.phone.trim()) errors['customer.phone'] = 'WhatsApp needs the mobile number';
   result.error?.issues.forEach((issue) => { errors[issue.path.join('.')] ??= issue.message; });
   draft.items.forEach((item, index) => {
     const limit = Math.floor((item.price * item.qty * maxDiscount) / 10000);
@@ -46,5 +52,5 @@ export function checkDraft(draft, total, maxDiscount) {
 // The bill as it will look, before it has a number.
 export const toPreviewInvoice = ({ draft, values, lines, totals, settings }) => ({
   status: 'active', payments: values.payments, ...(draft.payment.status === PENDING ? { sale_no: 'Preview' } : { invoice_no: 'Preview' }), created_at: new Date(), shop: settings, lines, totals,
-  gst_added: draft.gst_added, replaces_no: draft.replaces?.no, customer: values.customer, supply_state_code: draft.delivery_state_code || settings.state_code,
+  gst_added: draft.gst_added, with_gst: draft.with_gst, replaces_no: draft.replaces?.no, customer: values.customer, supply_state_code: draft.delivery_state_code || settings.state_code,
 });

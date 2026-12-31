@@ -19,7 +19,7 @@ export function CameraScanner({ onScan, onClose, lastName }) {
         ? <p role="alert" className="rounded-lg bg-danger-soft p-4 text-danger">{error}</p>
         : (
           <div className="relative overflow-hidden rounded-lg bg-ink">
-            <video ref={videoRef} muted playsInline className="aspect-video w-full object-cover" />
+            <video ref={videoRef} muted playsInline className="aspect-4/3 w-full md:aspect-video object-cover" />
             <div aria-hidden className="absolute inset-x-8 inset-y-6 rounded-lg border-2 border-zari" />
           </div>
         )}

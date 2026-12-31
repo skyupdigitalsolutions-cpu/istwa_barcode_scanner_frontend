@@ -5,4 +5,5 @@ export const formatDate = (value) => day.format(new Date(value));
 export const formatDateTime = (value) => `${formatDate(value)}, ${time.format(new Date(value))}`;
 
 const numbers = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' });
-export const formatShortDate = (value) => numbers.format(new Date(value)).replaceAll('/', '.');
+// 31-12-2026
+export const formatShortDate = (value) => numbers.format(new Date(value)).replaceAll('/', '-');

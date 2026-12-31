@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { sumPayments } from '../constants/payments.js';
-import { barcode, gstin, optional, paise, phone, recordId, stateCode } from './common.js';
+import { barcode, gstin, hsn, optional, paise, phone, recordId, stateCode, text } from './common.js';
 import { followUpSchema } from './followUp.schema.js';
 import { paymentSchema } from './payment.schema.js';
 
@@ -31,6 +31,18 @@ function checkCustomer(ctx, customer, isNeeded, path = []) {
 export const customerSchemaFor = (isNeeded) =>
   customerSchema.superRefine((customer, ctx) => checkCustomer(ctx, customer, isNeeded));
 
+const quantity = z.number('Enter the number of pieces').int('Quantity must be a whole number')
+  .min(1, 'Quantity must be at least 1').max(999, 'Quantity cannot be above 999');
+
+// An item typed on the bill, without a barcode. Its price is typed too, and no stock is counted.
+const manualFields = {
+  name: text('Item name', 100),
+  hsn: optional(hsn),
+  price: paise('Price').min(100, 'Price must be at least ₹1').max(100000000, 'Price cannot be above ₹10,00,000'),
+  is_saree: z.boolean().default(true),
+};
+export const manualItemSchema = z.strictObject({ ...manualFields, qty: quantity });
+
 export const invoiceSchema = z
   .strictObject({
     request_id: z.uuid('Refresh the page and try again'),
@@ -38,12 +50,14 @@ export const invoiceSchema = z
     customer: customerSchema,
     delivery_state_code: optional(stateCode),
     items: z.array(z.strictObject({
-      barcode,
-      qty: z.number().int('Quantity must be a whole number')
-        .min(1, 'Quantity must be at least 1').max(999, 'Quantity cannot be above 999'),
+      barcode: barcode.optional(),
+      manual: z.strictObject(manualFields).optional(),
+      qty: quantity,
       discount: paise('Discount').min(0, 'Discount cannot be negative'),
       gst_bp: z.number().int().min(0).max(10000).optional(),
-    })).min(1, 'Scan at least one saree').max(100, 'An invoice can have 100 items at most'),
+    }).refine((item) => Boolean(item.barcode) !== Boolean(item.manual), { path: ['barcode'], message: 'Scan or enter a barcode' })).min(1, 'Add at least one saree').max(100, 'An invoice can have 100 items at most'),
+    // false: an invoice without GST, with its own numbers.
+    with_gst: z.boolean().default(true),
     round_off: z.boolean().default(true),
     // Empty or less than the total: the sale is saved with its payment pending.
     payments: z.array(paymentSchema).max(10, 'A bill can have 10 payments at most').default([]),
@@ -60,7 +74,8 @@ export const invoiceSchema = z
     if (sumPayments(invoice.payments) > invoice.expected_total) {
       ctx.addIssue({ code: 'custom', path: ['payments'], message: 'The payments are more than the total' });
     }
-    if (new Set(items.map((i) => i.barcode)).size !== items.length) {
+    const barcodes = items.flatMap((item) => item.barcode ?? []);
+    if (new Set(barcodes).size !== barcodes.length) {
       ctx.addIssue({ code: 'custom', path: ['items'], message: 'The same saree is listed twice' });
     }
   });

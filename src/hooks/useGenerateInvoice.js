@@ -11,7 +11,7 @@ export function useGenerateInvoice({ items, dispatch, onGenerated }) {
   const queryClient = useQueryClient();
 
   async function refreshItems() {
-    const results = await Promise.allSettled(items.map((item) => findSareeByBarcode(item.barcode)));
+    const results = await Promise.allSettled(items.filter((item) => !item.manual).map((item) => findSareeByBarcode(item.barcode)));
     dispatch({ type: 'refresh', sarees: results.filter((r) => r.value).map((r) => r.value) });
   }
 

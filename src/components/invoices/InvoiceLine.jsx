@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { formatRupees } from '#shared';
 import { cn } from '../../utils/cn.js';
 import { isCounted, isTooMany } from '../../utils/stock.js';
@@ -7,7 +7,7 @@ import { DiscountField } from './DiscountField.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
 import { QuantityStepper } from '../ui/QuantityStepper.jsx';
 
-export function InvoiceLine({ item, amount, error, isLast, onChange, onRemove }) {
+export function InvoiceLine({ item, amount, error, isLast, onChange, onEdit, onRemove }) {
   const tooMany = isTooMany(item);
   return (
     <li className={cn('flex flex-col gap-3 rounded-lg py-3', isLast && 'animate-found')}>
@@ -28,6 +28,7 @@ export function InvoiceLine({ item, amount, error, isLast, onChange, onRemove })
         <QuantityStepper label={`Quantity of ${item.name}`} value={item.qty} invalid={tooMany} onChange={(qty) => onChange({ qty })} />
         <div className="flex items-end gap-1">
           <DiscountField item={item} error={error} onChange={onChange} />
+          {item.manual && <IconButton icon={Pencil} label={`Change ${item.name}`} onClick={onEdit} />}
           <IconButton icon={Trash2} label={`Remove ${item.name}`} tone="text-danger" onClick={onRemove} />
         </div>
       </div>

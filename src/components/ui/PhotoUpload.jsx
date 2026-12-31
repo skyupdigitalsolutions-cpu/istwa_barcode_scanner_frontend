@@ -27,7 +27,7 @@ export function PhotoUpload({ label, hint, whole = false, file, currentUrl, erro
       <span className="text-sm font-medium text-ink">{label}</span>
       <label htmlFor={id} className="flex min-h-24 cursor-pointer items-center gap-4 rounded-lg border border-dashed border-field p-3 focus-within:outline-2 focus-within:outline-brand-600 hover:bg-canvas">
         {shown
-          ? <img src={shown} alt="" className={cn('h-20 rounded-md', whole ? 'w-40 bg-white object-contain' : 'w-20 object-cover')} />
+          ? <img src={shown} alt="" onError={(event) => { event.currentTarget.hidden = true; }} className={cn('h-20 rounded-md', whole ? 'w-40 bg-white object-contain' : 'w-20 object-cover')} />
           : <ImagePlus aria-hidden className="size-8 text-muted" />}
         <span className="text-sm text-muted">{shown ? 'Change photo' : 'Add a photo'}</span>
         <input id={id} type="file" accept={TYPES.join(',')} onChange={choose} className="sr-only" />

@@ -25,6 +25,8 @@
 
   --spacing-label-sm-w: 40mm;
   --spacing-label-sm-h: 25mm;
+  --spacing-label-tall-w: 40mm;
+  --spacing-label-tall-h: 30mm;
   --spacing-label-md-w: 50mm;
   --spacing-label-md-h: 30mm;
   --spacing-label-lg-w: 60mm;
@@ -51,6 +53,13 @@
   --text-label-price: 10pt;
   --text-label-price--line-height: 11pt;
 
+  --text-label-small-prices: 8pt;
+  --text-label-small-prices--line-height: 10pt;
+  --text-label-prices: 8.5pt;
+  --text-label-prices--line-height: 11pt;
+  --text-sheet-prices: 11pt;
+  --text-sheet-prices--line-height: 14pt;
+
   --text-label-title: 14pt;
   --text-label-title--line-height: 16pt;
   --text-label-code: 9pt;
@@ -64,6 +73,7 @@
 }
 
 @page label-sm { size: 40mm 25mm; margin: 0; }
+@page label-tall { size: 40mm 30mm; margin: 0; }
 @page label-md { size: 50mm 30mm; margin: 0; }
 @page label-lg { size: 60mm 40mm; margin: 0; }
 /* Browsers print the date, the page title and the web address in the page margins. Without margins they are left out.
@@ -73,6 +83,7 @@
 @page invoice-receipt { size: 80mm 200mm; margin: 0; }
 
 @utility page-label-sm { page: label-sm; }
+@utility page-label-tall { page: label-tall; }
 @utility page-label-md { page: label-md; }
 @utility page-label-lg { page: label-lg; }
 @utility page-label-a4 { page: label-a4; }

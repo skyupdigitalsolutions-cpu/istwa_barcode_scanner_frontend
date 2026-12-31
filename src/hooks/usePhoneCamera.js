@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { joinComputer, sendPhoneScan } from '../api/phone.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { createId } from '../utils/createId.js';
@@ -15,7 +15,6 @@ export function usePhoneCamera() {
   const [problem, setProblem] = useState(null);
   const [scans, setScans] = useState([]);
   const [connecting, setConnecting] = useState(false);
-  const queue = useRef(Promise.resolve());
 
   async function connect(code) {
     setConnecting(true);
@@ -29,6 +28,11 @@ export function usePhoneCamera() {
     }
     setConnecting(false);
   }
+
+  // Gets the barcode reader ready while the code is typed.
+  useEffect(() => {
+    import('../utils/barcodeReader.js').then(({ prepareReader }) => prepareReader()).catch(() => {});
+  }, []);
 
   // Keeps the screen on while the phone is used as a scanner.
   useEffect(() => {
@@ -47,6 +51,9 @@ export function usePhoneCamera() {
 
   async function send(code) {
     const scanId = createId();
+    // Shown and felt at once, so the next sticker can follow without waiting for the server.
+    navigator.vibrate?.(60);
+    setScans((now) => [{ id: scanId, name: code.trim(), sending: true }, ...now].slice(0, 20));
     const attempt = () => sendPhoneScan(token, code.trim(), scanId);
     try {
       // One more try after a short network problem. The same scan ID is never counted twice.
@@ -55,10 +62,10 @@ export function usePhoneCamera() {
         return attempt();
       });
       playBeep(true);
-      navigator.vibrate?.(60);
-      setScans((now) => [{ id: scanId, name }, ...now].slice(0, 20));
+      setScans((now) => now.map((scan) => (scan.id === scanId ? { id: scanId, name } : scan)));
     } catch (error) {
       playBeep(false);
+      setScans((now) => now.filter((scan) => scan.id !== scanId));
       navigator.vibrate?.([80, 60, 80]);
       if (error.response?.data?.code === 'PHONE_NOT_CONNECTED') {
         storage.set(null);
@@ -72,8 +79,6 @@ export function usePhoneCamera() {
 
   return {
     token, problem, scans, connecting, connect,
-    scan(code) {
-      queue.current = queue.current.then(() => send(code));
-    },
+    scan: send,
   };
 }
