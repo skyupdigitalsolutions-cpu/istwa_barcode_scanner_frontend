@@ -8,7 +8,7 @@ export function PhoneConnection({ phone }) {
   const [open, setOpen] = useState(false);
   if (phone.connected) {
     return (
-      <div className="hidden items-center justify-between gap-3 rounded-lg bg-success-soft px-4 py-2 text-success md:flex">
+      <div className="hidden w-full items-center justify-between gap-3 rounded-lg bg-success-soft px-4 py-2 text-success md:flex">
         <p role="status" className="flex items-center gap-2 font-medium"><Smartphone aria-hidden className="size-5" /> Phone connected as scanner</p>
         <Button variant="secondary" icon={Unplug} onClick={() => { phone.stop(); setOpen(false); }}>Disconnect</Button>
       </div>

@@ -107,6 +107,7 @@ test('import understands Excel values, explains problems and works out the selli
   expect(rows.slice(0, 3).map((row) => [row.saree.purchase_price, row.selling, row.stickers, row.problems.length]))
     .toEqual([[61700, 86400, 10, 0], [249950, 350000, 1, 0], [100000, 140000, 1, 0]]);
   expect(rows[0].saree).toMatchObject({ hsn: '5007', region: 'Gadwal' });
+  expect(checkImport([heads, ['Silk', 617, 5007, 5, null, 'Silk', null, null, null, 1]], [{ ...margins[0], mrp_type: 'amount', mrp_value: 10000 }])[0].mrp).toBe(96400);
   expect(rows[0].saree).not.toHaveProperty('price');
   expect(rows[0].saree).not.toHaveProperty('gst_bp');
   expect(rows[3].number).toBe(6);

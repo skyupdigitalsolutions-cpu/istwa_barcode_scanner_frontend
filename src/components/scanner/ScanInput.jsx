@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { Camera, ScanBarcode } from 'lucide-react';
 import { completeBarcode } from '../../utils/completeBarcode.js';
-import { useScannerKeys } from '../../hooks/useScannerKeys.js';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
 
 export function ScanInput({ onScan, onOpenCamera }) {
   const [code, setCode] = useState('');
-  useScannerKeys(onScan);
 
   function submit(event) {
     event.preventDefault();

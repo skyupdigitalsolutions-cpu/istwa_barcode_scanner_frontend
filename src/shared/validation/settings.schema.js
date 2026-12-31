@@ -6,11 +6,16 @@ import { gstin, optional, paise, phone, stateCode, text } from './common.js';
 const gstRate = z.number('Enter a GST rate').int().min(0, 'GST rate cannot be negative')
   .max(10000, 'GST rate cannot be above 100%');
 
+const margin = z.number('Enter the margin').int('Margin can have only 2 decimals').min(0, 'Margin cannot be negative').max(100000000, 'Margin is too high');
+
 const marginRule = z.strictObject({
   from: paise('From').min(0, 'Enter 0 or more'),
   to: optional(paise('Up to').min(0, 'Enter 0 or more')),
   type: z.enum([PERCENT, AMOUNT]),
-  value: z.number('Enter the margin').int('Margin can have only 2 decimals').min(0, 'Margin cannot be negative').max(100000000, 'Margin is too high'),
+  value: margin,
+  // On top of the selling price. Empty means no MRP.
+  mrp_type: z.enum([PERCENT, AMOUNT]).default(PERCENT),
+  mrp_value: optional(margin),
 }).refine((rule) => rule.to === undefined || rule.to >= rule.from, { path: ['to'], message: 'Must be above "From"' });
 
 // Every purchase price may match one range only.

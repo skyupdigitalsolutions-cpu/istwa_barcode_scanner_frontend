@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Printer, Save } from 'lucide-react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { BARCODE_PREFIX, fabricCode, newSareeSchema, sareeSchema, sellingPriceFor } from '#shared';
+import { BARCODE_PREFIX, fabricCode, formatRupees, mrpFor, newSareeSchema, sareeSchema, sellingPriceFor } from '#shared';
 import { useSaveSaree } from '../../hooks/useSaveSaree.js';
 import { photoUrl } from '../../utils/photoUrl.js';
 import { Button } from '../ui/Button.jsx';
@@ -28,18 +28,21 @@ function PriceFields({ saree, rules, gstAdded }) {
   const isUnchanged = saree && (cost ?? null) === (saree.purchase_price ?? null);
   const selling = isUnchanged ? saree.price : sellingPriceFor(cost, rules);
   const hint = selling === null && cost ? 'No margin is set for this purchase price. Add it in Settings.' : 'Worked out from your margin in Settings';
+  const mrp = isUnchanged && saree.mrp_auto && saree.mrp ? saree.mrp : mrpFor(cost, selling, rules);
   return (
     <>
       <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price" required={!saree || saree.purchase_price !== null} />
       <FormField label={`Selling price (${gstAdded ? 'without' : 'with'} GST)`} hint={hint}>
         {(field) => <MoneyInput {...field} value={selling ?? undefined} disabled onChange={() => {}} />}
       </FormField>
+      <ControlledField as={MoneyInput} name="mrp" label="MRP"
+        hint={mrp ? `Leave empty for ${formatRupees(mrp)}, from your margin in Settings` : undefined} />
     </>
   );
 }
 
 const toFormValues = (saree) => ({
-  name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, mrp: saree?.mrp ?? undefined,
+  name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, mrp: saree?.mrp_auto ? undefined : saree?.mrp ?? undefined,
   hsn: saree?.hsn ?? '', region: saree?.region ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
   ...(!saree && { stock: '' }),
 });
@@ -60,7 +63,6 @@ export function SareeForm({ saree, marginRules, gstAdded, onSaved }) {
               <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Kanchipuram Silk" />
             </div>
             <PriceFields saree={saree} rules={marginRules} gstAdded={gstAdded} />
-            <ControlledField as={MoneyInput} name="mrp" label="MRP" />
             <RegisteredField name="hsn" label="HSN code" inputMode="numeric" maxLength={8} />
             <FabricField isNew={!saree} />
             <RegisteredField name="region" label="Region" maxLength={50} placeholder="Gadwal" hint="Printed on the sticker, above the saree name" />

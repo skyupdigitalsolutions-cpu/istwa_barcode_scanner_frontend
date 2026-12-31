@@ -16,6 +16,7 @@ const columns = [
   { header: 'Excel row', render: (row) => row.number },
   { header: 'Bought for', render: ({ values }) => rupees(values.purchase_price) },
   { header: 'Selling price', render: (row) => rupees(row.selling) },
+  { header: 'MRP', render: (row) => rupees(row.mrp ?? undefined) },
   { header: 'Stock', render: ({ values }) => (Number.isFinite(values.stock) ? values.stock : '–') },
   { header: 'Stickers', render: (row) => row.stickers ?? '–' },
 ];
@@ -29,7 +30,7 @@ export function ImportSareesPage() {
       <QueryView query={settings}>
         {({ margin_rules: margins }) => (
           <ImportSteps sheet="/istwa-saree-import.xlsx" names={['saree', 'sarees']} columns={columns} Result={SareeImportResult}
-            help="For sarees that are not in the software yet. One saree in each row, up to 1,000 rows. The selling price is worked out from the purchase price and your margin in Settings. Barcodes are created automatically from the fabric, for example IST-SIL-001."
+            help="For sarees that are not in the software yet. One saree in each row, up to 1,000 rows. The selling price is worked out from the purchase price and your margin in Settings, and so is an empty MRP. Barcodes are created automatically from the fabric, for example IST-SIL-001."
             check={(table) => checkImport(table, margins)} send={importSarees} toValues={(row) => row.saree} />
         )}
       </QueryView>

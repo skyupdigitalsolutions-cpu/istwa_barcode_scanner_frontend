@@ -1,15 +1,19 @@
+import { BARCODE_PATTERN, withDashes } from '#shared';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import engineUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
 
 // Loaded only for scanning. The engine file comes from this website, not from outside.
 const loadEngine = () => prepareZXingModule({ overrides: { locateFile: () => engineUrl }, fireImmediately: true });
 
-const QUICK = { formats: ['Code128', 'QRCode'], maxNumberOfSymbols: 1, tryHarder: false, tryRotate: false, tryInvert: false, tryDownscale: false };
+const QUICK = { formats: ['Code128', 'QRCode'], maxNumberOfSymbols: 4, tryHarder: false, tryRotate: false, tryInvert: false, tryDownscale: false };
 // Slower: also finds small, sideways and unclear codes.
-const THOROUGH = { formats: ['Code128', 'QRCode'], maxNumberOfSymbols: 1, tryInvert: false };
+const THOROUGH = { formats: ['Code128', 'QRCode'], maxNumberOfSymbols: 4, tryInvert: false };
 const THOROUGH_EVERY = 5;
 const QUICK_WIDTH = 1080;
-const NATIVE_ALONE = 30;
+const NATIVE_ALONE = 10;
+
+// Sarees often carry the supplier's barcode too. Only ISTWA codes count; others are reported as "other".
+const isOurs = (text) => BARCODE_PATTERN.test(withDashes(text.trim().toUpperCase()));
 
 // Android phones have a very fast reader built in. iPhones do not have it.
 async function createNativeReader() {
@@ -41,7 +45,7 @@ const middleBand = ({ x, y, width, height }) => ({ x, y: Math.round(y + height /
 
 function nearestToMiddle(codes, { width, height }) {
   const distance = ({ boundingBox: box }) => Math.hypot(box.x + box.width / 2 - width / 2, box.y + box.height / 2 - height / 2);
-  return codes.reduce((best, code) => (!best || distance(code) < distance(best) ? code : best), null)?.rawValue ?? null;
+  return codes.reduce((best, code) => (!best || distance(code) < distance(best) ? code : best), null)?.rawValue;
 }
 
 export async function createFrameReader(video) {
@@ -66,13 +70,16 @@ export async function createFrameReader(video) {
       const codes = await detector.detect(canvas).catch(() => { detector = null; return []; });
       if (codes.length > 0) {
         turn = 0;
-        return nearestToMiddle(codes, canvas);
+        const code = nearestToMiddle(codes.filter(({ rawValue }) => isOurs(rawValue)), canvas);
+        return code ? { code } : { other: true };
       }
       // The other reader helps only when the built-in one finds nothing for a while.
       if (detector && (turn < NATIVE_ALONE || !isThorough)) return null;
       if (!detector) await loadEngine();
     }
-    const [found] = await readBarcodes(context.getImageData(0, 0, canvas.width, canvas.height), isThorough ? THOROUGH : QUICK);
-    return found?.isValid ? found.text : null;
+    const found = (await readBarcodes(context.getImageData(0, 0, canvas.width, canvas.height), isThorough ? THOROUGH : QUICK)).filter(({ isValid }) => isValid);
+    if (found.length === 0) return null;
+    const code = found.find(({ text }) => isOurs(text))?.text;
+    return code ? { code } : { other: true };
   };
 }

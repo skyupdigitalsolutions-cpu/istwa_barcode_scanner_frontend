@@ -14,6 +14,7 @@ import { checkDraft, previewInvoice, toPreviewInvoice, willSend } from '../../ut
 import { SareePicker } from '../sarees/SareePicker.jsx';
 import { CameraScanner } from '../scanner/CameraScanner.jsx';
 import { PhoneConnection } from '../scanner/PhoneConnection.jsx';
+import { ReaderConnection } from '../scanner/ReaderConnection.jsx';
 import { ScanInput } from '../scanner/ScanInput.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
@@ -63,6 +64,12 @@ export function BillEditor({ settings }) {
   const generate = useGenerateInvoice({ items: draft.items, dispatch,
     onGenerated: (invoice) => navigate(`/invoices/${invoice._id}`, { state: { print: Boolean(invoice.invoice_no), whatsapp: Boolean(invoice.invoice_no) && settings.whatsapp_ready && willSend(draft) } }) });
 
+  function scanWithReader(code) {
+    if (generate.isPending) return toast.warning('The bill is being saved. Scan the sticker again after that.');
+    setPreview(null);
+    return scan(code);
+  }
+
   const phone = usePhoneScanner((saree) => {
     if (generate.isPending) return toast.warning(`${saree.name} was scanned while the bill was being saved. Scan it again.`);
     // The bill has changed, so an open preview would be wrong.
@@ -97,7 +104,10 @@ export function BillEditor({ settings }) {
       <div className="flex min-w-0 flex-col gap-4 md:col-span-3">
         <CorrectionNote replaces={draft.replaces} onStop={() => dispatch({ type: 'clear' })} />
         <ScanInput onScan={scan} onOpenCamera={() => setCamera(true)} />
-        <PhoneConnection phone={phone} />
+        <div className="hidden flex-wrap gap-2 md:flex">
+          <PhoneConnection phone={phone} />
+          <ReaderConnection onScan={scanWithReader} onOther={() => toast.error('This is not an ISTWA saree sticker.')} />
+        </div>
         {camera && <CameraScanner onScan={scan} onClose={() => setCamera(false)} lastName={lastName} />}
         <SareePicker onPick={(saree) => pick(saree)} />
         <div><Button variant="secondary" icon={PencilLine} onClick={() => setManual('new')}>Add item by hand</Button></div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link2, Trash2, Unlink2 } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { formatRupees, sellingPriceFor } from '#shared';
+import { formatRupees, mrpFor, sellingPriceFor } from '#shared';
 import { costOf, guessText } from '../../utils/receiptForm.js';
 import { SareePicker } from '../sarees/SareePicker.jsx';
 import { SareeSummary } from '../sarees/SareeSummary.jsx';
@@ -13,16 +13,20 @@ import { Modal } from '../ui/Modal.jsx';
 import { MoneyInput } from '../ui/MoneyInput.jsx';
 import { WholeNumberInput } from '../ui/WholeNumberInput.jsx';
 
-function sellingText(saree, cost, margins) {
-  const selling = saree && cost === saree.purchase_price ? saree.price : sellingPriceFor(cost, margins);
+function sellingText(saree, cost, selling) {
   if (selling === null) return cost ? 'No margin is set for this price' : '–';
   return saree && saree.price !== selling ? `${formatRupees(selling)} (now ${formatRupees(saree.price)})` : formatRupees(selling);
 }
 
 function RowFacts({ row, cost, margins }) {
+  const { saree } = row;
+  const isSame = saree && cost === saree.purchase_price;
+  const selling = isSame ? saree.price : sellingPriceFor(cost, margins);
+  // A typed MRP stays. One that was worked out follows a new selling price.
+  const mrp = saree && (isSame || selling === saree.price || (saree.mrp && !saree.mrp_auto)) ? saree.mrp : mrpFor(cost, selling, margins);
   const facts = [['Total', Number.isInteger(row.qty * row.price) ? formatRupees(row.qty * row.price) : '–'],
     ...(cost === row.price ? [] : [['Purchase price with GST', formatRupees(cost)]]),
-    ['Selling price', sellingText(row.saree, cost, margins)]];
+    ['Selling price', sellingText(saree, cost, selling)], ...(mrp ? [['MRP', formatRupees(mrp)]] : [])];
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
       {facts.map(([name, value]) => <div key={name} className="flex gap-1.5"><dt className="text-muted">{name}</dt><dd className="font-medium">{value}</dd></div>)}

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Save } from 'lucide-react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { DEFAULT_SETTINGS, settingsSchema, STATES } from '#shared';
+import { DEFAULT_SETTINGS, PERCENT, settingsSchema, STATES } from '#shared';
 import { useSaveSettings } from '../../hooks/useSettings.js';
 import { LABEL_SIZE_OPTIONS } from '../labels/labelSizes.js';
 import { Button } from '../ui/Button.jsx';
@@ -20,7 +20,8 @@ const papers = [{ value: 'a4', label: 'A4 page' }, { value: 'receipt', label: '8
 
 function toFormValues(settings) {
   const { logo_key: _logo, signature_key: _signature, ...fields } = DEFAULT_SETTINGS;
-  return Object.fromEntries(Object.keys(fields).map((key) => [key, settings[key] ?? (key === 'low_stock_limit' ? undefined : '')]));
+  const values = Object.fromEntries(Object.keys(fields).map((key) => [key, settings[key] ?? (key === 'low_stock_limit' ? undefined : '')]));
+  return { ...values, margin_rules: values.margin_rules.map((rule) => ({ ...rule, mrp_type: rule.mrp_type ?? PERCENT })) };
 }
 
 export function ShopSettingsForm({ settings }) {
@@ -55,7 +56,7 @@ export function ShopSettingsForm({ settings }) {
             <CheckboxField name="round_off" label="Round off bills to a whole rupee" />
           </div>
         </Card>
-        <Card title="Margins for the selling price"><MarginRulesField /></Card>
+        <Card title="Margins for the selling price and MRP"><MarginRulesField /></Card>
         <div><Button type="submit" icon={Save} loading={save.isPending}>Save settings</Button></div>
       </form>
     </FormProvider>

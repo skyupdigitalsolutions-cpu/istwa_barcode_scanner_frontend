@@ -10,4 +10,5 @@ export const saveSaree = ({ id, values }) =>
 export const setSareeActive = ({ id, active }) => http.patch(`/sarees/${id}/active`, { active });
 export const changeStock = ({ id, change }) => http.post(`/sarees/${id}/stock`, { change });
 export const uploadSareePhoto = (id, file) => uploadPhoto(`/sarees/${id}/photo`, file);
+export const fillMrp = () => http.post('/sarees/fill-mrp');
 export const importSarees = (rows) => http.post('/sarees/import', { rows }, { timeout: 120000 });

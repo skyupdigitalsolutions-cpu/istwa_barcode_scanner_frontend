@@ -1,4 +1,4 @@
-import { formatRupees, MAX_LABELS, newSareeSchema, sellingPriceFor } from '#shared';
+import { formatRupees, MAX_LABELS, mrpFor, newSareeSchema, sellingPriceFor } from '#shared';
 import { readRows, toMoney, toText } from './readRows.js';
 
 const COLUMNS = {
@@ -45,6 +45,7 @@ export function checkImport(table, margins) {
   const seen = new Map();
   return readRows(table, COLUMNS, REQUIRED).map(({ number, cells }) => {
     const values = toSaree(cells);
-    return checkRow({ number, values, selling: sellingPriceFor(values.purchase_price, margins), stickers: toStickers(cells.stickers) }, seen);
+    const selling = sellingPriceFor(values.purchase_price, margins);
+    return checkRow({ number, values, selling, mrp: values.mrp ?? mrpFor(values.purchase_price, selling, margins), stickers: toStickers(cells.stickers) }, seen);
   });
 }
