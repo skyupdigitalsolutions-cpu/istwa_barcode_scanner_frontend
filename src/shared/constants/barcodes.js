@@ -1,8 +1,7 @@
-// A barcode looks like IST/SIL/001: the shop, the fabric and a number that counts separately for each fabric.
+// A barcode looks like IST-SIL-001: the shop, the fabric and a number that counts separately for each fabric.
 export const BARCODE_PREFIX = 'IST';
-export const BARCODE_PATTERN = /^(IST\/[A-Z]{3}\/\d{3,6}|\d{10})$/;
-// Some stickers were printed with dashes. Web addresses use dashes too, because / separates their parts.
-export const withSlashes = (barcode) => barcode.replaceAll('-', '/');
+export const BARCODE_PATTERN = /^(IST-[A-Z]{3}-\d{3,6}|\d{10})$/;
+// Some stickers and bills were printed as IST/SIL/001. They mean the same saree.
 export const withDashes = (barcode) => barcode.replaceAll('/', '-');
 // Sarees added before this format have a 10-digit number.
 export const isOldBarcode = (barcode) => /^\d{10}$/.test(barcode);

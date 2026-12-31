@@ -11,8 +11,10 @@ export function getErrorMessage(error) {
       : 'You are offline. Connect to the internet and try again.';
   }
 
-  const { message, reference } = error?.response?.data ?? {};
-  if (error?.response?.status >= 500 || !message) {
+  const { code, message, reference } = error?.response?.data ?? {};
+  // The server gives a code when it knows what is wrong.
+  const isUnknown = error?.response?.status >= 500 && (!code || code === 'SERVER_ERROR');
+  if (isUnknown || !message) {
     return reference ? `${GENERAL} If it continues, share this code: ${reference}` : GENERAL;
   }
   return message;

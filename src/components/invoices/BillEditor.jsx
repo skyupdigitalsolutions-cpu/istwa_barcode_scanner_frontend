@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, ReceiptIndianRupee } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { formatRupees } from '#shared';
+import { formatRupees, gstRateFor } from '#shared';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PENDING } from '../../hooks/invoiceDraft.js';
 import { useGenerateInvoice } from '../../hooks/useGenerateInvoice.js';
@@ -21,6 +21,7 @@ import { Checkbox } from '../ui/Checkbox.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
 import { CorrectionNote } from './CorrectionNote.jsx';
 import { CustomerFields } from './CustomerFields.jsx';
+import { GstRateSelect } from './GstRateSelect.jsx';
 import { InvoiceLines } from './InvoiceLines.jsx';
 import { InvoicePreview } from './InvoicePreview.jsx';
 import { PaymentFields } from './PaymentFields.jsx';
@@ -48,7 +49,8 @@ export function BillEditor({ settings }) {
   }
   const scan = useScanSaree(add);
 
-  const bill = { ...draft, round_off: draft.round_off ?? settings.round_off };
+  const bill = { ...draft, round_off: draft.round_off ?? settings.round_off, gst_added: draft.gst_added ?? settings.gst_added,
+    items: draft.items.map((item) => ({ ...item, gst_bp: draft.gst_bp ?? gstRateFor(item, settings) })) };
   const isPending = draft.payment.status === PENDING;
   const buttonText = isPending ? 'Save sale' : 'Generate invoice';
   const { lines, totals, isInterState } = previewInvoice(bill, settings.state_code);
@@ -83,6 +85,7 @@ export function BillEditor({ settings }) {
       {isPending ? buttonText : <span>Generate<span className="max-md:sr-only"> invoice</span></span>}
     </Button>
   );
+  const withoutHsn = draft.items.filter((item) => !item.hsn).map((item) => item.name);
   const lastName = draft.items.find((item) => item.barcode === draft.last?.barcode)?.name;
 
   return (
@@ -93,15 +96,21 @@ export function BillEditor({ settings }) {
         <PhoneConnection phone={phone} />
         {camera && <CameraScanner onScan={scan} onClose={() => setCamera(false)} lastName={lastName} />}
         <SareePicker onPick={pick} />
-        <InvoiceLines draft={draft} lines={lines} errors={errors} dispatch={dispatch} />
+        <InvoiceLines draft={bill} lines={lines} errors={errors} dispatch={dispatch} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 md:col-span-2">
         <CustomerFields key={draft.request_id} draft={draft} total={totals.total} shopState={settings.state_code} errors={errors}
           onChange={(values) => dispatch({ type: 'details', values })} />
+        {draft.customer.gstin && withoutHsn.length > 0 && (
+          <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
+            HSN code is missing for {withoutHsn.join(', ')}. Bills for a customer with GSTIN need it.
+          </p>
+        )}
         <PaymentFields payment={draft.payment} total={totals.total} errors={errors}
           onChange={(payment) => dispatch({ type: 'details', values: { payment } })} />
         <Card>
-          <InvoiceTotals lines={lines} totals={totals} isInterState={isInterState} />
+          <GstRateSelect items={bill.items} rates={settings.gst_rates} onChange={(rate) => dispatch({ type: 'details', values: { gst_bp: rate } })} />
+          <InvoiceTotals lines={lines} totals={totals} isInterState={isInterState} gstAdded={bill.gst_added} />
           <Checkbox label="Round off to a whole rupee" checked={bill.round_off}
             onChange={(event) => dispatch({ type: 'details', values: { round_off: event.target.checked } })} />
           <div className="mt-4 hidden flex-col gap-2 md:flex">

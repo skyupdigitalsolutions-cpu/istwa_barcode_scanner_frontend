@@ -1,12 +1,19 @@
 import { billName, formatRupees, NOT_RECORDED, paymentLabel, stateName, sumPayments } from '#shared';
+import { cn } from '../../utils/cn.js';
 import { formatDateTime } from '../../utils/formatDate.js';
 import { photoUrl } from '../../utils/photoUrl.js';
 import { Logo } from '../ui/Logo.jsx';
 
+// The shop's own logo from Settings, or the ISTWA logo.
+export function ShopLogo({ shop, wide, className }) {
+  const style = cn('max-w-72 object-contain', className);
+  return shop.logo_key ? <img src={photoUrl(shop.logo_key)} alt="" className={style} /> : <Logo wide={wide} className={style} />;
+}
+
 export function ShopDetails({ shop }) {
   return (
     <div>
-      {shop.logo_key ? <img src={photoUrl(shop.logo_key)} alt="" className="mb-2 h-24 max-w-48 object-contain" /> : <Logo className="mb-2 h-24" />}
+      <ShopLogo shop={shop} className="mb-2 h-24" />
       <p className="text-lg font-bold">{shop.name}</p>
       <p className="whitespace-pre-line">{shop.address}</p>
       <p>{stateName(shop.state_code)} ({shop.state_code})</p>

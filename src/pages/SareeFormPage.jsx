@@ -45,9 +45,9 @@ export function SareeFormPage() {
     <>
       <PageHeader title={id ? 'Edit saree' : 'Add saree'} />
       <QueryView query={settings}>
-        {({ gst_rates: gstRates, margin_rules: marginRules }) => (id
-          ? <EditSaree key={id} id={id} gstRates={gstRates} marginRules={marginRules} onSaved={onSaved} />
-          : <SareeForm gstRates={gstRates} marginRules={marginRules} onSaved={onSaved} />)}
+        {({ margin_rules: marginRules, gst_added: gstAdded }) => (id
+          ? <EditSaree key={id} id={id} marginRules={marginRules} gstAdded={gstAdded} onSaved={onSaved} />
+          : <SareeForm marginRules={marginRules} gstAdded={gstAdded} onSaved={onSaved} />)}
       </QueryView>
     </>
   );

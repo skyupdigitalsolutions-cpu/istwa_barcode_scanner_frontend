@@ -1,12 +1,9 @@
 import { useState } from 'react';
-import { Eye, FileText, Plus } from 'lucide-react';
-import { billName, formatRupees, sumPayments } from '#shared';
-import { Badge } from '../components/ui/Badge.jsx';
+import { FileText, Plus } from 'lucide-react';
+import { InvoiceList } from '../components/invoices/InvoiceList.jsx';
 import { ButtonLink } from '../components/ui/ButtonLink.jsx';
-import { DataList } from '../components/ui/DataList.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { FormField } from '../components/ui/FormField.jsx';
-import { IconLink } from '../components/ui/IconLink.jsx';
 import { Input } from '../components/ui/Input.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { Pagination } from '../components/ui/Pagination.jsx';
@@ -16,23 +13,8 @@ import { Select } from '../components/ui/Select.jsx';
 import { useSearchParams } from 'react-router';
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 import { useInvoices } from '../hooks/useInvoices.js';
-import { formatDateTime } from '../utils/formatDate.js';
 
 const statuses = [{ value: 'all', label: 'All' }, { value: 'pending', label: 'Payment pending' }, { value: 'active', label: 'Paid' }, { value: 'cancelled', label: 'Cancelled' }];
-
-function Status({ invoice }) {
-  if (invoice.status === 'cancelled') return <Badge tone="danger">Cancelled</Badge>;
-  if (invoice.status === 'active') return <Badge tone="success">Paid</Badge>;
-  return <Badge tone="warning">{formatRupees(invoice.totals.total - sumPayments(invoice.payments))} pending</Badge>;
-}
-
-const columns = [
-  { header: 'Invoice', render: (invoice) => <span className="tabular-nums">{billName(invoice)}</span> },
-  { header: 'Date', render: (invoice) => formatDateTime(invoice.created_at) },
-  { header: 'Customer', render: (invoice) => invoice.customer.name ?? invoice.customer.phone ?? 'Walk-in customer' },
-  { header: 'Total', render: (invoice) => <span className="font-medium">{formatRupees(invoice.totals.total)}</span> },
-  { header: 'Status', render: (invoice) => <Status invoice={invoice} /> },
-];
 
 export function InvoicesPage() {
   const [text, setText] = useState('');
@@ -71,9 +53,7 @@ export function InvoicesPage() {
           ? <EmptyState icon={FileText} message="No invoices found." />
           : (
             <>
-              <DataList columns={columns} rows={rows} actions={(invoice) => (
-                <IconLink icon={Eye} label={`Open ${billName(invoice)}`} to={`/invoices/${invoice._id}`} />
-              )} />
+              <InvoiceList rows={rows} />
               <Pagination page={page} total={total} onChange={setPage} />
             </>
           ))}

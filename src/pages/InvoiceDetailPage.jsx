@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Plus, Printer } from 'lucide-react';
 import { useLocation, useParams } from 'react-router';
 import { billName } from '#shared';
+import { FollowUpCard } from '../components/customers/FollowUpCard.jsx';
 import { InvoiceActions } from '../components/invoices/InvoiceActions.jsx';
 import { InvoiceDocument } from '../components/invoices/InvoiceDocument.jsx';
 import { InvoiceHistory } from '../components/invoices/InvoiceHistory.jsx';
@@ -47,6 +48,10 @@ function InvoiceView({ invoice, defaultPaper }) {
       <Card className="print:rounded-none print:border-0 print:p-0">
         <InvoiceDocument invoice={invoice} paper={paper} />
       </Card>
+      <div className="mt-5 print:hidden">
+        <FollowUpCard filter={{ invoice: invoice._id }} owner={{ invoice_id: invoice._id }}
+          problem={invoice.customer.phone ? undefined : 'To add a follow-up, first add the mobile number with "Edit customer".'} />
+      </div>
       <InvoiceHistory invoice={invoice} />
     </>
   );

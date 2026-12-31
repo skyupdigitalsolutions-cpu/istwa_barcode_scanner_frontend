@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileSpreadsheet, PackagePlus, Plus, Trash2 } from 'lucide-react';
+import { FileSpreadsheet, PackagePlus, Plus, ScanText, Trash2 } from 'lucide-react';
 import { formatRupees } from '#shared';
 import { PurchaseDialog } from '../components/purchases/PurchaseDialog.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -40,7 +40,8 @@ export function PurchasesPage() {
     <>
       <PageHeader title="Purchases">
         <ButtonLink to="/purchases/import" variant="secondary" icon={FileSpreadsheet}>Import from Excel</ButtonLink>
-        <Button icon={Plus} onClick={() => setAdding(true)}>Add purchase</Button>
+        <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>Add purchase</Button>
+        <ButtonLink to="/purchases/scan" icon={ScanText}>Scan receipt</ButtonLink>
       </PageHeader>
       <div className="mb-4"><SearchInput label="Search saree, supplier or invoice" value={text} onChange={(value) => { setText(value); setPage(1); }} /></div>
       <QueryView query={purchases}>

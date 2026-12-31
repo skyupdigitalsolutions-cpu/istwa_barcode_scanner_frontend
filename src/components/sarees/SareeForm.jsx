@@ -4,7 +4,6 @@ import { Printer, Save } from 'lucide-react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { BARCODE_PREFIX, fabricCode, newSareeSchema, sareeSchema, sellingPriceFor } from '#shared';
 import { useSaveSaree } from '../../hooks/useSaveSaree.js';
-import { formatPercent } from '../../utils/numbers.js';
 import { photoUrl } from '../../utils/photoUrl.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
@@ -12,7 +11,6 @@ import { ControlledField, RegisteredField } from '../ui/fields.jsx';
 import { FormField } from '../ui/FormField.jsx';
 import { MoneyInput } from '../ui/MoneyInput.jsx';
 import { PhotoUpload } from '../ui/PhotoUpload.jsx';
-import { Select } from '../ui/Select.jsx';
 
 const toNumber = { setValueAs: (value) => (value === '' ? undefined : Number(value)) };
 
@@ -20,12 +18,12 @@ const toNumber = { setValueAs: (value) => (value === '' ? undefined : Number(val
 function FabricField({ isNew }) {
   const code = fabricCode(useWatch({ name: 'fabric' }));
   return <RegisteredField name="fabric" label="Fabric" required maxLength={50} placeholder="Silk"
-    hint={isNew ? `Barcode will start with ${BARCODE_PREFIX}/${code ?? 'SIL'}` : undefined} />;
+    hint={isNew ? `Barcode will start with ${BARCODE_PREFIX}-${code ?? 'SIL'}` : undefined} />;
 }
 
 // The selling price is worked out from the purchase price and the margin in Settings. Nobody types it.
 // A saved saree keeps its price while its purchase price stays the same, because its stickers are printed.
-function PriceFields({ saree, rules }) {
+function PriceFields({ saree, rules, gstAdded }) {
   const cost = useWatch({ name: 'purchase_price' });
   const isUnchanged = saree && (cost ?? null) === (saree.purchase_price ?? null);
   const selling = isUnchanged ? saree.price : sellingPriceFor(cost, rules);
@@ -33,7 +31,7 @@ function PriceFields({ saree, rules }) {
   return (
     <>
       <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price" required={!saree || saree.purchase_price !== null} />
-      <FormField label="Selling price (with GST)" hint={hint}>
+      <FormField label={`Selling price (${gstAdded ? 'without' : 'with'} GST)`} hint={hint}>
         {(field) => <MoneyInput {...field} value={selling ?? undefined} disabled onChange={() => {}} />}
       </FormField>
     </>
@@ -42,17 +40,16 @@ function PriceFields({ saree, rules }) {
 
 const toFormValues = (saree) => ({
   name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, mrp: saree?.mrp ?? undefined,
-  hsn: saree?.hsn ?? '', gst_bp: saree?.gst_bp ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
+  hsn: saree?.hsn ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
   ...(!saree && { stock: '' }),
 });
 
-export function SareeForm({ saree, gstRates, marginRules, onSaved }) {
+export function SareeForm({ saree, marginRules, gstAdded, onSaved }) {
   const [photo, setPhoto] = useState(null);
   const [photoError, setPhotoError] = useState(null);
   const form = useForm({ resolver: zodResolver(saree ? sareeSchema : newSareeSchema), defaultValues: toFormValues(saree) });
   const save = useSaveSaree({ setError: form.setError, onSaved });
   const submit = (andPrint) => form.handleSubmit((values) => save.mutate({ id: saree?._id, values, photo, andPrint }));
-  const rates = gstRates.map((rate) => ({ value: rate, label: formatPercent(rate) }));
 
   return (
     <FormProvider {...form}>
@@ -62,11 +59,9 @@ export function SareeForm({ saree, gstRates, marginRules, onSaved }) {
             <div className="md:col-span-2">
               <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Kanchipuram Silk" />
             </div>
-            <PriceFields saree={saree} rules={marginRules} />
+            <PriceFields saree={saree} rules={marginRules} gstAdded={gstAdded} />
             <ControlledField as={MoneyInput} name="mrp" label="MRP" />
-            <RegisteredField name="hsn" label="HSN code" required inputMode="numeric" maxLength={8} />
-            <RegisteredField as={Select} name="gst_bp" label="GST rate" required rules={toNumber}
-              options={rates} placeholder="Choose" />
+            <RegisteredField name="hsn" label="HSN code" inputMode="numeric" maxLength={8} />
             <FabricField isNew={!saree} />
             <RegisteredField name="colour" label="Colour" maxLength={50} />
             {!saree && <RegisteredField name="stock" label="Stock (pieces)" required rules={toNumber} inputMode="numeric" maxLength={6} />}

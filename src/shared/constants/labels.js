@@ -1,3 +1,3 @@
-export const LABEL_SIZES = ['sm', 'md', 'lg'];
+export const LABEL_SIZES = ['sm', 'md', 'lg', 'a4'];
 export const INVOICE_PAPERS = ['a4', 'receipt'];
 export const MAX_LABELS = 500;

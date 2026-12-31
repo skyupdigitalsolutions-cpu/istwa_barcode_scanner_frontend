@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BARCODE_PATTERN, withSlashes } from '../constants/barcodes.js';
+import { BARCODE_PATTERN, withDashes } from '../constants/barcodes.js';
 import { isStateCode } from '../constants/states.js';
 import { indianToday } from '../utils/indianToday.js';
 
@@ -15,12 +15,12 @@ export const optional = (schema) =>
 export const paise = (label) =>
   z.number(`${label} must be a number`).int(`${label} can have only 2 decimals`);
 
-export const barcode = z.string('Scan or enter a barcode').trim().toUpperCase().overwrite(withSlashes)
-  .regex(BARCODE_PATTERN, 'This is not a saree barcode. It looks like IST/SIL/001');
+export const barcode = z.string('Scan or enter a barcode').trim().toUpperCase().overwrite(withDashes)
+  .regex(BARCODE_PATTERN, 'This is not a saree barcode. It looks like IST-SIL-001');
 export const day = z.iso.date({ error: 'Choose a valid date', abort: true });
 export const pastDay = day.refine((value) => value <= indianToday(), 'The date cannot be in the future');
 export const phone = z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number');
-export const hsn = z.string('HSN is required').trim().regex(/^(\d{4}|\d{6}|\d{8})$/, 'HSN must be 4, 6 or 8 digits');
+export const hsn = z.string('HSN must be 4, 6 or 8 digits').trim().regex(/^(\d{4}|\d{6}|\d{8})$/, 'HSN must be 4, 6 or 8 digits');
 
 const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';

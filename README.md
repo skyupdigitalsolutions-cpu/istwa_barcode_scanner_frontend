@@ -38,7 +38,7 @@ src/
   components/
     ui/               reusable parts: Button, Input, Modal, DataList, Toast…
     layout/           menu, page frame, offline bar, error page
-    sarees/ import/ labels/ scanner/ invoices/ settings/
+    sarees/ customers/ receipts/ import/ labels/ scanner/ invoices/ settings/
   context/            login and toasts
   hooks/              state and data
   pages/              one file for each screen
@@ -53,7 +53,12 @@ src/
 - To change the brand colour, edit `--color-brand-*` in `src/styles/index.css`. Label and paper sizes are there too.
 - A new font size token must also be added to `src/utils/cn.js`.
 
-## 5. Importing sarees from Excel
+## 5. Adding stock
+
+**Purchases > Scan receipt** reads a photo or PDF of any supplier's receipt. Check the rows, then save: new sarees get a barcode,
+selling price and stock, and known sarees get more pieces. It needs `ANTHROPIC_API_KEY` in the backend.
+
+### From Excel
 
 Open **Sarees > Import from Excel**, download the sheet, fill one saree in each row (up to 1,000) and choose the file.
 The software checks every row first. Rows with problems are not imported; correct them and choose the file again. Sarees

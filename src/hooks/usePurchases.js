@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createPurchase, listPurchases, removePurchase } from '../api/purchases.api.js';
+import { createPurchase, listPurchases, readReceipt, receiveReceipt, removePurchase } from '../api/purchases.api.js';
 import { formatRupees } from '#shared';
 import { useToast } from '../context/ToastContext.jsx';
+import { shrinkPhoto } from '../utils/shrinkPhoto.js';
 import { showServerErrors } from '../utils/showServerErrors.js';
 
 export const usePurchases = (params) => useQuery({
@@ -28,6 +29,27 @@ export function useCreatePurchase({ setError, onSaved }) {
     },
     onError: (error) => {
       if (!showServerErrors(error, setError)) toast.error(error);
+    },
+  });
+}
+
+export const useReadReceipt = ({ onRead }) => useMutation({
+  mutationFn: async (file) => ({ file, receipt: await readReceipt(await shrinkPhoto(file)) }),
+  onSuccess: onRead,
+});
+
+export function useReceiveReceipt({ setError, onSaved }) {
+  const toast = useToast();
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: receiveReceipt,
+    onSuccess: async ({ results }) => {
+      await refresh();
+      onSaved(results);
+    },
+    onError: (error) => {
+      showServerErrors(error, setError);
+      toast.error(error);
     },
   });
 }

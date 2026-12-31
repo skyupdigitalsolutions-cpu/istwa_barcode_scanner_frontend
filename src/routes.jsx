@@ -18,9 +18,13 @@ const PrintLabelsPage = page(() => import('./pages/PrintLabelsPage.jsx'), 'Print
 const NewInvoicePage = page(() => import('./pages/NewInvoicePage.jsx'), 'NewInvoicePage');
 const InvoicesPage = page(() => import('./pages/InvoicesPage.jsx'), 'InvoicesPage');
 const InvoiceDetailPage = page(() => import('./pages/InvoiceDetailPage.jsx'), 'InvoiceDetailPage');
+const CustomersPage = page(() => import('./pages/CustomersPage.jsx'), 'CustomersPage');
+const CustomerPage = page(() => import('./pages/CustomerPage.jsx'), 'CustomerPage');
+const FollowUpsPage = page(() => import('./pages/FollowUpsPage.jsx'), 'FollowUpsPage');
 const AccountPage = page(() => import('./pages/AccountPage.jsx'), 'AccountPage');
 const PhoneScannerPage = page(() => import('./pages/PhoneScannerPage.jsx'), 'PhoneScannerPage');
 const PurchasesPage = page(() => import('./pages/PurchasesPage.jsx'), 'PurchasesPage');
+const ScanReceiptPage = page(() => import('./pages/ScanReceiptPage.jsx'), 'ScanReceiptPage');
 const ImportPurchasesPage = page(() => import('./pages/ImportPurchasesPage.jsx'), 'ImportPurchasesPage');
 const NotesPage = page(() => import('./pages/NotesPage.jsx'), 'NotesPage');
 const ReportsPage = page(() => import('./pages/ReportsPage.jsx'), 'ReportsPage');
@@ -51,7 +55,11 @@ export function AppRoutes() {
           <Route path="/bill" element={<NewInvoicePage />} />
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
+          <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/customers/follow-ups" element={<FollowUpsPage />} />
+          <Route path="/customers/:id" element={<CustomerPage />} />
           <Route path="/purchases" element={<PurchasesPage />} />
+          <Route path="/purchases/scan" element={<ScanReceiptPage />} />
           <Route path="/purchases/import" element={<ImportPurchasesPage />} />
           <Route path="/notes" element={<NotesPage />} />
           <Route path="/account" element={<AccountPage />} />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boxes, Eye, EyeOff, FileSpreadsheet, Pencil, Plus, Printer, Tags } from 'lucide-react';
+import { Boxes, Eye, EyeOff, FileSpreadsheet, Pencil, Plus, Printer, ScanText, Tags } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { formatRupees } from '#shared';
 import { PrintSelectedBar } from '../components/sarees/PrintSelectedBar.jsx';
@@ -20,7 +20,6 @@ import { Select } from '../components/ui/Select.jsx';
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 import { useSarees, useSetSareeActive } from '../hooks/useSarees.js';
 import { useSelection } from '../hooks/useSelection.js';
-import { formatPercent } from '../utils/numbers.js';
 import { toStickerEntry } from '../utils/toStickerEntry.js';
 
 const statuses = [{ value: 'active', label: 'Shown' }, { value: 'low', label: 'Low stock' }, { value: 'hidden', label: 'Hidden' }, { value: 'all', label: 'All' }];
@@ -29,7 +28,6 @@ const columns = [
   { header: 'Barcode', render: (saree) => <span className="whitespace-nowrap tabular-nums">{saree.barcode}</span> },
   { header: 'Price', render: (saree) => formatRupees(saree.price) },
   { header: 'Stock', render: (saree) => <StockCount saree={saree} /> },
-  { header: 'GST', render: (saree) => formatPercent(saree.gst_bp) },
   { header: 'Status', render: (saree) => <Badge tone={saree.active ? 'success' : 'warning'}>{saree.active ? 'Shown' : 'Hidden'}</Badge> },
 ];
 
@@ -59,6 +57,7 @@ export function SareesPage() {
   return (
     <>
       <PageHeader title="Sarees">
+        <ButtonLink to="/purchases/scan" variant="secondary" icon={ScanText}>Scan receipt</ButtonLink>
         <ButtonLink to="/sarees/import" variant="secondary" icon={FileSpreadsheet}>Import from Excel</ButtonLink>
         <ButtonLink to="/sarees/new" icon={Plus}>Add saree</ButtonLink>
       </PageHeader>

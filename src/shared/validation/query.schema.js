@@ -19,6 +19,15 @@ export const sareeQuerySchema = z.strictObject({
 
 export const purchaseQuerySchema = z.strictObject({ search, page, limit });
 
+export const customerQuerySchema = z.strictObject({ search, page, limit });
+
+export const followUpQuerySchema = z.strictObject({
+  page, limit,
+  show: z.enum(['due', 'open', 'done', 'all']).default('open'),
+  customer: optional(recordId),
+  invoice: optional(recordId),
+});
+
 export const reportQuerySchema = z.strictObject({ from: anyDay, to: anyDay }).refine(...inOrder)
   .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 366 * 24 * 60 * 60 * 1000, { path: ['to'], message: 'Choose at most one year' });
 

@@ -13,7 +13,7 @@ export function SareeLabel({ saree, size, fields }) {
   return (
     <article className={cn('flex shrink-0 flex-col items-center justify-center gap-px overflow-hidden bg-white px-1',
       'text-center text-label text-black', sizes[size])}>
-      <p className="w-full truncate font-semibold">{saree.name}</p>
+      {fields.name && <p className="w-full truncate font-semibold">{saree.name}</p>}
       <BarcodeImage barcode={saree.barcode} narrow={size === 'sm'} />
       <p className="tracking-wider">{saree.barcode}</p>
       <div className="flex items-center justify-center gap-3">

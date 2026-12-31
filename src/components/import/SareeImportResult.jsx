@@ -24,7 +24,7 @@ const columns = [
 ];
 const toEntry = (row) => toStickerEntry(row.saree, Math.max(1, row.stickers));
 
-export function SareeImportResult({ results, onAgain }) {
+export function SareeImportResult({ results, onAgain, again = 'Import another file' }) {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const withStatus = (status) => results.filter((result) => result.status === status);
@@ -40,7 +40,7 @@ export function SareeImportResult({ results, onAgain }) {
       <ImportSummary results={results} nameOf={(row) => row.values.name}>
           {wanted.length > 0 && <Button icon={Printer} onClick={() => print(wanted)}>Print all new stickers</Button>}
           <ButtonLink to="/sarees" variant="secondary">Go to sarees</ButtonLink>
-          <Button variant="secondary" icon={Upload} onClick={onAgain}>Import another file</Button>
+          <Button variant="secondary" icon={Upload} onClick={onAgain}>{again}</Button>
       </ImportSummary>
       {rows.length > 0 && (
         <>

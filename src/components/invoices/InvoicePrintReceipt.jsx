@@ -1,7 +1,7 @@
 import { formatRupees } from '#shared';
 import { amountInWords } from '../../utils/amountInWords.js';
-import { formatPercent } from '../../utils/numbers.js';
 import { InvoiceTotals } from './InvoiceTotals.jsx';
+import { MixedRate } from './MixedRate.jsx';
 import { BillNumber, CancelledNote, CustomerDetails, documentTitle, PaymentNote, ShopDetails } from './InvoiceParts.jsx';
 
 export function InvoicePrintReceipt({ invoice }) {
@@ -24,14 +24,14 @@ export function InvoicePrintReceipt({ invoice }) {
               <span>{formatRupees(line.amount)}</span>
             </p>
             {line.discount > 0 && <p>Discount: {formatRupees(line.discount)}</p>}
-            <p>HSN {line.hsn}, taxable {formatRupees(line.taxable)}, GST {formatPercent(line.gst_bp)} {formatRupees(line.cgst + line.sgst + line.igst)}</p>
+            <p>{line.hsn ? `HSN ${line.hsn}` : line.barcode}<MixedRate line={line} lines={invoice.lines} /></p>
           </li>
         ))}
       </ul>
       <div className="mt-3 break-inside-avoid border-t border-dashed border-black pt-2">
-        <InvoiceTotals lines={invoice.lines} totals={invoice.totals} isInterState={isInterState} />
+        <InvoiceTotals lines={invoice.lines} totals={invoice.totals} isInterState={isInterState} gstAdded={invoice.gst_added} />
         <p className="mt-2">{amountInWords(invoice.totals.total)}</p>
-        <p className="mt-1">Prices include GST. Tax payable on reverse charge: No</p>
+        <p className="mt-1">{!invoice.gst_added && 'Prices include GST. '}Tax payable on reverse charge: No</p>
         <PaymentNote invoice={invoice} />
         <p className="mt-8 text-right">Authorised signature</p>
       </div>

@@ -1,4 +1,4 @@
-import { billName, indianDate, indianToday, NOT_RECORDED, withSlashes } from '#shared';
+import { billName, indianDate, indianToday, NOT_RECORDED, withDashes } from '#shared';
 import { createId } from '../utils/createId.js';
 
 export const EMPTY_CUSTOMER = { name: '', phone: '', gstin: '', address: '', state_code: '' };
@@ -7,10 +7,12 @@ export const PAID = 'paid';
 export const PENDING = 'pending';
 export const createPaymentRow = () => ({ method: 'cash', amount: undefined, date: indianToday(), received_by: '' });
 
+// gst_bp is one rate for the whole bill, null until someone chooses it.
+// gst_added is set only for a bill that is being corrected: it keeps its way of adding GST.
 // round_off is null until someone changes it for this bill. Until then the choice in Settings is used.
 export const createDraft = () => ({
-  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', last: null, replaces: null,
-  round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
+  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, last: null, replaces: null,
+  gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
 });
 
 function oldPayments({ status, payments = [] }) {
@@ -29,8 +31,9 @@ export const invoiceToDraft = (invoice) => ({
   ...createDraft(),
   replaces: { id: invoice._id, no: billName(invoice) },
   round_off: invoice.rounded ?? true,
+  gst_added: invoice.gst_added ?? false,
   payment: oldPayments(invoice),
-  items: invoice.lines.map((line) => ({ barcode: withSlashes(line.barcode), name: line.name, price: line.price, gst_bp: line.gst_bp,
+  items: invoice.lines.map((line) => ({ barcode: withDashes(line.barcode), name: line.name, price: line.price, gst_bp: line.gst_bp,
     hsn: line.hsn, qty: line.qty, discount: line.discount, fixed: true })),
   customer: { ...EMPTY_CUSTOMER, ...invoice.customer },
   delivery_state_code: invoice.supply_state_code === invoice.shop.state_code ? '' : invoice.supply_state_code,

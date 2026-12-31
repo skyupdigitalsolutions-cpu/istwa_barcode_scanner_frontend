@@ -16,8 +16,10 @@ http.interceptors.response.use(
   },
 );
 
-export function uploadPhoto(url, file) {
+export function uploadFile(url, field, file, timeout) {
   const body = new FormData();
-  body.append('photo', file);
-  return http.post(url, body, { timeout: 60000 });
+  body.append(field, file);
+  return http.post(url, body, { timeout });
 }
+
+export const uploadPhoto = (url, file) => uploadFile(url, 'photo', file, 60000);

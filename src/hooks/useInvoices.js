@@ -22,6 +22,7 @@ export function useCancelInvoice({ onCancelled }) {
     mutationFn: cancelInvoice,
     onSuccess: async (invoice) => {
       queryClient.invalidateQueries({ queryKey: ['sarees'] });
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
       await queryClient.invalidateQueries({ queryKey: ['invoices'] });
       toast.success(`${billName(invoice)} cancelled`);
       onCancelled();
@@ -36,6 +37,7 @@ export function useAddPayment({ setErrors, onSaved }) {
   return useMutation({
     mutationFn: addPayment,
     onSuccess: async (sale) => {
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
       await queryClient.invalidateQueries({ queryKey: ['invoices'] });
       toast.success(sale.invoice_no ? `Fully paid. Invoice ${sale.invoice_no} generated.` : 'Payment saved');
       onSaved(sale);
@@ -54,6 +56,7 @@ export function useChangeCustomer({ setError, onSaved }) {
   return useMutation({
     mutationFn: changeInvoiceCustomer,
     onSuccess: async (invoice) => {
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
       await queryClient.invalidateQueries({ queryKey: ['invoices'] });
       toast.success(`Customer of ${billName(invoice)} changed`);
       onSaved();

@@ -28,14 +28,19 @@ export const settingsSchema = z
     name: text('Shop name', 100),
     address: text('Address', 250),
     phone: optional(phone),
+    website: optional(z.string().trim().max(100, 'Website is too long').regex(/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/, 'Enter a website like www.istwa.in')),
+    email: optional(z.email('Enter a valid email').max(100, 'Email is too long')),
     gstin,
     state_code: stateCode,
     invoice_prefix: z.string().trim().toUpperCase()
       .regex(/^[A-Z0-9]{2,4}$/, 'Use 2 to 4 letters or numbers'),
     gst_rates: z.array(gstRate).min(1, 'Add at least one GST rate').max(10, 'Too many GST rates')
       .transform((rates) => [...new Set(rates)].sort((a, b) => a - b)),
+    default_gst_bp: optional(gstRate),
     max_discount_bp: z.number('Enter 0 to 100').int().min(0, 'Enter 0 to 100')
       .max(10000, 'Enter 0 to 100'),
+    // GST on top of the price, or already inside it.
+    gst_added: z.boolean().default(true),
     round_off: z.boolean().default(true),
     low_stock_limit: optional(z.number('Enter a whole number').int('Enter a whole number').min(0, 'Enter 0 or more').max(1000, 'Enter 1000 or less')),
     margin_rules: marginRules.default([]),
@@ -44,11 +49,14 @@ export const settingsSchema = z
   })
   .refine((s) => s.gstin.startsWith(s.state_code), {
     path: ['state_code'], message: 'State does not match the GSTIN',
+  })
+  .refine((s) => s.default_gst_bp === undefined || s.gst_rates.includes(s.default_gst_bp), {
+    path: ['default_gst_bp'], message: 'Choose one of your GST rates',
   });
 
 export const DEFAULT_SETTINGS = {
-  name: '', address: '', phone: '', gstin: '', state_code: '',
-  invoice_prefix: 'IST', gst_rates: [500, 1800], max_discount_bp: 1000,
-  round_off: true, low_stock_limit: 2, margin_rules: [],
+  name: '', address: '', phone: '', website: '', email: '', gstin: '', state_code: '',
+  invoice_prefix: 'IST', gst_rates: [500, 1800], default_gst_bp: 500, max_discount_bp: 1000,
+  gst_added: true, round_off: true, low_stock_limit: 2, margin_rules: [],
   label_size: 'md', invoice_paper: 'a4', logo_key: null,
 };

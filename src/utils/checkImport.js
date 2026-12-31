@@ -1,27 +1,18 @@
 import { formatRupees, MAX_LABELS, newSareeSchema, sellingPriceFor } from '#shared';
-import { formatPercent, toHundredths } from './numbers.js';
 import { readRows, toMoney, toText } from './readRows.js';
 
 const COLUMNS = {
   sareename: 'name', name: 'name', purchaseprice: 'purchase_price', costprice: 'purchase_price', mrp: 'mrp', hsncode: 'hsn', hsn: 'hsn',
-  gst: 'gst_bp', gstrate: 'gst_bp', fabric: 'fabric', colour: 'colour', color: 'colour', designcode: 'sku', sku: 'sku',
+  fabric: 'fabric', colour: 'colour', color: 'colour', designcode: 'sku', sku: 'sku',
   stickers: 'stickers', stock: 'stock', stockpieces: 'stock', pieces: 'stock',
 };
-const REQUIRED = { name: 'Saree name', purchase_price: 'Purchase price', hsn: 'HSN code', gst_bp: 'GST %', fabric: 'Fabric', stock: 'Stock' };
+const REQUIRED = { name: 'Saree name', purchase_price: 'Purchase price', fabric: 'Fabric', stock: 'Stock' };
 
-
-// Accepts 5, "5%" and Excel's own percent cells, which arrive as 0.05.
-function toGst(cell, rates) {
-  const value = toHundredths(toText(cell).replace('%', ''));
-  const asPercentCell = Math.round(value * 100);
-  return !rates.includes(value) && rates.includes(asPercentCell) ? asPercentCell : value;
-}
-
-function toSaree(cells, rates) {
+function toSaree(cells) {
   return {
     name: toText(cells.name), sku: toText(cells.sku), hsn: toText(cells.hsn), fabric: toText(cells.fabric),
     colour: toText(cells.colour), purchase_price: toMoney(cells.purchase_price),
-    mrp: toMoney(cells.mrp), gst_bp: toGst(cells.gst_bp, rates),
+    mrp: toMoney(cells.mrp),
     stock: toText(cells.stock) === '' ? undefined : Number(toText(cells.stock)),
   };
 }
@@ -33,13 +24,10 @@ function toStickers(cell) {
   return Number.isInteger(count) && count >= 0 && count <= MAX_LABELS ? count : null;
 }
 
-function checkRow(row, rates, seen) {
+function checkRow(row, seen) {
   const { selling, values: { purchase_price: cost, mrp } } = row;
   const result = newSareeSchema.safeParse(row.values);
   const problems = result.success ? [] : [...new Set(result.error.issues.map((issue) => issue.message))];
-  if (result.success && !rates.includes(row.values.gst_bp)) {
-    problems.push(`GST must be one of: ${rates.map(formatPercent).join(', ')} (see Settings)`);
-  }
   if (selling === null && Number.isInteger(cost) && cost >= 100) problems.push(`No margin is set for ${formatRupees(cost)}. Add it in Settings first`);
   if (selling !== null && mrp < selling) problems.push(`MRP is below the selling price of ${formatRupees(selling)}`);
   if (row.stickers === null) problems.push(`Stickers must be a whole number from 0 to ${MAX_LABELS}`);
@@ -53,10 +41,10 @@ function checkRow(row, rates, seen) {
 }
 
 // Turns the sheet into sarees and lists what is wrong in each row, in plain words.
-export function checkImport(table, rates, margins) {
+export function checkImport(table, margins) {
   const seen = new Map();
   return readRows(table, COLUMNS, REQUIRED).map(({ number, cells }) => {
-    const values = toSaree(cells, rates);
-    return checkRow({ number, values, selling: sellingPriceFor(values.purchase_price, margins), stickers: toStickers(cells.stickers) }, rates, seen);
+    const values = toSaree(cells);
+    return checkRow({ number, values, selling: sellingPriceFor(values.purchase_price, margins), stickers: toStickers(cells.stickers) }, seen);
   });
 }

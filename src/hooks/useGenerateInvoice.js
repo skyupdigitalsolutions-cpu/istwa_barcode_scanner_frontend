@@ -21,6 +21,9 @@ export function useGenerateInvoice({ items, dispatch, onGenerated }) {
       queryClient.setQueryData(['invoices', 'one', invoice._id], invoice);
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
       queryClient.invalidateQueries({ queryKey: ['sarees'] });
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
+      queryClient.invalidateQueries({ queryKey: ['follow-ups'] });
+      if (invoice.customer_saved === false) toast.warning('The bill is saved, but the customer or follow-up was not. Please add it in Customers.');
       const saved = invoice.invoice_no ? `Invoice ${invoice.invoice_no} generated` : `${billName(invoice)} saved, payment pending`;
       toast.success(invoice.replaces_no ? `${saved}. ${invoice.replaces_no} is cancelled.` : saved);
       dispatch({ type: 'clear' });
@@ -28,7 +31,10 @@ export function useGenerateInvoice({ items, dispatch, onGenerated }) {
     },
     onError: async (error) => {
       const code = error.response?.data?.code;
-      if (code === 'PRICE_CHANGED' || code === 'NOT_ENOUGH_STOCK') await refreshItems();
+      if (code === 'PRICE_CHANGED' || code === 'NOT_ENOUGH_STOCK') {
+        queryClient.invalidateQueries({ queryKey: ['settings'] });
+        await refreshItems();
+      }
       if (code === 'REQUEST_ALREADY_USED') dispatch({ type: 'new-request' });
       toast.error(error.request && !error.response && navigator.onLine ? NOT_CONFIRMED : error);
     },

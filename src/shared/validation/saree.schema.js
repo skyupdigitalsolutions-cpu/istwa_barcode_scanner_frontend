@@ -6,7 +6,7 @@ const MAX_STOCK = 100000;
 const stock = z.number('Enter the stock as a whole number').int('Enter the stock as a whole number')
   .min(0, 'Stock cannot be negative').max(MAX_STOCK, 'Stock is too high');
 
-const cost = z.number('Enter the purchase price').int('Purchase price can have only 2 decimals').min(100, 'Purchase price must be at least ₹1')
+export const purchaseCost = z.number('Enter the purchase price').int('Purchase price can have only 2 decimals').min(100, 'Purchase price must be at least ₹1')
   .max(100000000, 'Purchase price cannot be above ₹10,00,000');
 
 const createSchema = (extra) => z
@@ -15,17 +15,17 @@ const createSchema = (extra) => z
     sku: optional(z.string().trim().toUpperCase()
       .regex(/^[A-Z0-9/-]{1,30}$/, 'Use letters, numbers, - and / only')),
     mrp: optional(paise('MRP').min(100, 'MRP must be at least ₹1')),
-    hsn,
-    gst_bp: z.number('Choose a GST rate').int().min(0).max(10000),
+    hsn: optional(hsn),
     fabric: text('Fabric', 50).refine(fabricCode, 'Fabric needs at least 3 English letters, for the barcode'),
     colour: optional(z.string().trim().max(50, 'Colour is too long')),
     ...extra,
   });
 
+// The GST rate is not part of a saree: a bill takes it from Settings.
 // The selling price is never sent: the server works it out from the purchase price and the margin in Settings.
 // Stock is entered with a new saree. Later it changes only by sales and by adding or correcting pieces.
-export const newSareeSchema = createSchema({ purchase_price: cost, stock });
-export const sareeSchema = createSchema({ purchase_price: optional(cost) });
+export const newSareeSchema = createSchema({ purchase_price: purchaseCost, stock });
+export const sareeSchema = createSchema({ purchase_price: optional(purchaseCost) });
 
 export const stockChangeSchema = z.strictObject({
   change: z.number('Enter a whole number').int('Enter a whole number').min(-MAX_STOCK, 'This number is too high').max(MAX_STOCK, 'This number is too high'),
