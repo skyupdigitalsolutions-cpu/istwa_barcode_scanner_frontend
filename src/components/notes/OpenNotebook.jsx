@@ -26,7 +26,7 @@ export function OpenNotebook({ notebook, onClose }) {
 
   return (
     <>
-      <PageHeader title={notebook.name}><Button icon={Lock} onClick={() => onClose()}>Close and lock</Button></PageHeader>
+      <PageHeader title={notebook.name} onBack={onClose}><Button icon={Lock} onClick={() => onClose()}>Close and lock</Button></PageHeader>
       <div className="grid items-start gap-5 lg:grid-cols-5">
         <Card title="Add a note" className="lg:col-span-2"><NoteForm notebook={notebook} onSaved={save} /></Card>
         <div className="flex flex-col gap-4 lg:col-span-3">
