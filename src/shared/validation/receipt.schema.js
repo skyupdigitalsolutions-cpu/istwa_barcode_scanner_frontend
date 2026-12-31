@@ -9,6 +9,7 @@ export const RECEIPT_MAX_ROWS = 100;
 const rowSchema = z.strictObject({
   saree_id: optional(recordId),
   name: text('Saree name', 100),
+  region: optional(z.string().trim().max(50, 'Region is too long')),
   fabric: optional(z.string().trim().max(50, 'Fabric is too long')),
   hsn: optional(hsn),
   qty: z.number('Enter the number of pieces').int('Pieces must be a whole number')

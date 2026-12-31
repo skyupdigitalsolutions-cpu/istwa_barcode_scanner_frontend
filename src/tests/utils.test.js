@@ -93,10 +93,10 @@ test('label font size is kept beside a text colour', () => {
 });
 
 test('import understands Excel values, explains problems and works out the selling price', () => {
-  const heads = ['Saree name *', 'Purchase price *', 'HSN code', 'GST % *', 'MRP', 'Fabric', 'Colour', 'Design code', 'Stickers', 'Stock *', 'Selling price'];
+  const heads = ['Saree name *', 'Purchase price *', 'HSN code', 'GST % *', 'MRP', 'Fabric', 'Colour', 'Design code', 'Stickers', 'Stock *', 'Selling price', 'Region'];
   const margins = [{ from: 0, to: 2000000, type: 'percent', value: 4000 }];
   const rows = checkImport([heads,
-    ['Silk', 617, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10, 25, 99],
+    ['Silk', 617, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10, 25, 99, 'Gadwal'],
     ['Cotton', '₹2,499.50', '5208', '5%', null, 'Cotton', null, null, null, 3],
     ['Percent cell', 1000, '5208', 0.05, null, 'Linen', null, null, null, 0],
     [null, null, null, null],
@@ -106,7 +106,7 @@ test('import understands Excel values, explains problems and works out the selli
     ['No margin', 30000, '5208', 5, null, 'Silk', null, null, null, 1]], margins);
   expect(rows.slice(0, 3).map((row) => [row.saree.purchase_price, row.selling, row.stickers, row.problems.length]))
     .toEqual([[61700, 86400, 10, 0], [249950, 350000, 1, 0], [100000, 140000, 1, 0]]);
-  expect(rows[0].saree).toMatchObject({ hsn: '5007' });
+  expect(rows[0].saree).toMatchObject({ hsn: '5007', region: 'Gadwal' });
   expect(rows[0].saree).not.toHaveProperty('price');
   expect(rows[0].saree).not.toHaveProperty('gst_bp');
   expect(rows[3].number).toBe(6);

@@ -48,6 +48,9 @@
   --spacing-receipt: 80mm;
   --spacing-receipt-margin: 4mm;
 
+  --text-receipt-table: 7.5pt;
+  --text-receipt-table--line-height: 10pt;
+
   --text-label: 7pt;
   --text-label--line-height: 8pt;
   --text-label-price: 10pt;

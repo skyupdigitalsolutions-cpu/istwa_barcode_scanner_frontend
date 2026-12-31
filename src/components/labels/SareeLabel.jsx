@@ -1,6 +1,7 @@
 import { cn } from '../../utils/cn.js';
 import { BarcodeImage } from '../sarees/BarcodeImage.jsx';
 import { LabelPrices } from './LabelPrices.jsx';
+import { LabelRegion } from './LabelRegion.jsx';
 
 const sizes = {
   sm: 'h-label-sm-h w-label-sm-w page-label-sm',
@@ -13,8 +14,9 @@ const NARROW = ['sm', 'tall'];
 
 export function SareeLabel({ saree, size, fields }) {
   return (
-    <article className={cn('flex shrink-0 flex-col items-center justify-center gap-px overflow-hidden bg-white px-1',
+    <article className={cn('flex shrink-0 flex-col items-center justify-center gap-px overflow-hidden bg-white px-1.5',
       'text-center text-label text-black', sizes[size])}>
+      <LabelRegion saree={saree} fields={fields} />
       {fields.name && <p className="w-full truncate font-semibold">{saree.name}</p>}
       <BarcodeImage barcode={saree.barcode} narrow={NARROW.includes(size)} />
       <p className="tracking-wider">{saree.barcode}</p>

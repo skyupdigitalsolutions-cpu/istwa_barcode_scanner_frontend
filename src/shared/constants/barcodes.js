@@ -7,7 +7,7 @@ export const withDashes = (barcode) => barcode.replaceAll('/', '-');
 export const isOldBarcode = (barcode) => /^\d{10}$/.test(barcode);
 
 // "Pure silk" and "Soft Silk" are both SIL. Any other fabric uses its first three letters.
-const KNOWN_FABRICS = ['silk', 'cotton', 'linen', 'georgette', 'chiffon', 'crepe', 'organza', 'tissue'];
+export const KNOWN_FABRICS = ['silk', 'cotton', 'linen', 'georgette', 'chiffon', 'crepe', 'organza', 'tissue'];
 
 export function fabricCode(fabric) {
   const name = String(fabric ?? '').toLowerCase();

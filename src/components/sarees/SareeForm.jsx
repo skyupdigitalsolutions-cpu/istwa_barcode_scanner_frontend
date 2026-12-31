@@ -40,7 +40,7 @@ function PriceFields({ saree, rules, gstAdded }) {
 
 const toFormValues = (saree) => ({
   name: saree?.name ?? '', sku: saree?.sku ?? '', purchase_price: saree?.purchase_price ?? undefined, mrp: saree?.mrp ?? undefined,
-  hsn: saree?.hsn ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
+  hsn: saree?.hsn ?? '', region: saree?.region ?? '', fabric: saree?.fabric ?? '', colour: saree?.colour ?? '',
   ...(!saree && { stock: '' }),
 });
 
@@ -63,6 +63,7 @@ export function SareeForm({ saree, marginRules, gstAdded, onSaved }) {
             <ControlledField as={MoneyInput} name="mrp" label="MRP" />
             <RegisteredField name="hsn" label="HSN code" inputMode="numeric" maxLength={8} />
             <FabricField isNew={!saree} />
+            <RegisteredField name="region" label="Region" maxLength={50} placeholder="Gadwal" hint="Printed on the sticker, above the saree name" />
             <RegisteredField name="colour" label="Colour" maxLength={50} />
             {!saree && <RegisteredField name="stock" label="Stock (pieces)" required rules={toNumber} inputMode="numeric" maxLength={6} />}
             <RegisteredField name="sku" label="Design code" maxLength={30} />

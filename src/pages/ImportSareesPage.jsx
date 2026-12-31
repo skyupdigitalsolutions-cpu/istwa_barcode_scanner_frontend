@@ -12,7 +12,7 @@ const rupees = (value) => (Number.isFinite(value) ? formatRupees(value) : '–')
 const columns = [
   { header: 'Saree', render: ({ values }) => (
     <><p className="font-medium break-words">{values.name || '–'}</p>
-      <p className="text-sm text-muted">{[values.sku, values.fabric, values.colour].filter(Boolean).join(' · ')}</p></>) },
+      <p className="text-sm text-muted">{[values.sku, values.region, values.fabric, values.colour].filter(Boolean).join(' · ')}</p></>) },
   { header: 'Excel row', render: (row) => row.number },
   { header: 'Bought for', render: ({ values }) => rupees(values.purchase_price) },
   { header: 'Selling price', render: (row) => rupees(row.selling) },

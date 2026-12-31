@@ -3,7 +3,7 @@ import { FormField } from '../ui/FormField.jsx';
 import { Select } from '../ui/Select.jsx';
 import { LABEL_SIZE_OPTIONS } from './labelSizes.js';
 
-const FIELDS = [['name', 'Saree name'], ['price', 'Selling price'], ['mrp', 'MRP']];
+const FIELDS = [['region', 'Region'], ['name', 'Saree name'], ['price', 'Selling price'], ['mrp', 'MRP']];
 
 export function LabelOptions({ size, onSizeChange, fields, onFieldsChange }) {
   return (

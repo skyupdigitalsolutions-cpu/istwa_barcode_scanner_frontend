@@ -1,5 +1,5 @@
+import { Globe, Mail, Phone } from 'lucide-react';
 import { billName, documentTitle, isWithGst, formatRupees, invoiceTotalRows, stateName } from '#shared';
-import { cn } from '../../utils/cn.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { formatShortDate } from '../../utils/formatDate.js';
 import { SavedPicture } from '../ui/SavedPicture.jsx';
@@ -19,7 +19,7 @@ function Header({ invoice }) {
           <p className="whitespace-pre-line">{shop.address}</p>
         </div>
       </header>
-      <p className={`${BAND} px-1 py-1`}>GST No: {shop.gstin}</p>
+      <p className={`${BAND} px-1 py-1 text-right`}>GST No: {shop.gstin}</p>
     </>
   );
 }
@@ -76,12 +76,16 @@ function Signature({ shop, current }) {
 }
 
 function Contact({ shop }) {
-  const items = [['Mobile', shop.phone], ['Website', shop.website], ['Email', shop.email]].filter(([, value]) => value);
+  const items = [['Mobile', Phone, shop.phone], ['Email', Mail, shop.email], ['Website', Globe, shop.website]].filter(([, , value]) => value);
   if (items.length === 0) return null;
   return (
-    <dl className={`${BAND} mx-auto flex w-4/5 justify-around gap-4 px-4 py-2 text-center`}>
-      {items.map(([name, value]) => <div key={name}><dt className="uppercase">{name}</dt><dd className={cn('break-words', name === 'Website' && 'underline')}>{value}</dd></div>)}
-    </dl>
+    <ul className={`${BAND} flex flex-wrap justify-around gap-x-4 gap-y-1 px-2 py-2`}>
+      {items.map(([name, Icon, value]) => (
+        <li key={name} className="flex min-w-0 items-center gap-2">
+          <Icon aria-label={name} className="size-4 shrink-0" /><span className="min-w-0 wrap-anywhere">{value}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

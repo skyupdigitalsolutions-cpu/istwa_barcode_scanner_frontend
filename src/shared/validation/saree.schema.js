@@ -17,6 +17,7 @@ const createSchema = (extra) => z
     mrp: optional(paise('MRP').min(100, 'MRP must be at least ₹1')),
     hsn: optional(hsn),
     fabric: text('Fabric', 50).refine(fabricCode, 'Fabric needs at least 3 English letters, for the barcode'),
+    region: optional(z.string().trim().max(50, 'Region is too long')),
     colour: optional(z.string().trim().max(50, 'Colour is too long')),
     ...extra,
   });

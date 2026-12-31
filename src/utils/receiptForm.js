@@ -1,12 +1,20 @@
 import { formatRupees, MAX_LABELS } from '#shared';
 import { createId } from './createId.js';
 
-export const EMPTY_ROW = { saree: null, name: '', fabric: '', hsn: '', qty: undefined, price: undefined };
+export const EMPTY_ROW = { saree: null, name: '', region: '', fabric: '', hsn: '', qty: undefined, price: undefined };
 
 export const toReceiptForm = (receipt) => ({
   id: createId(), date: receipt.date, supplier: receipt.supplier, invoice_no: receipt.invoice_no, add_gst: false, gst_percent: receipt.gst_percent,
-  rows: receipt.rows.map(({ saree, name, fabric, hsn, qty, price }) => ({ saree, name, fabric, hsn, qty: qty ?? undefined, price: price ?? undefined })),
+  rows: receipt.rows.map(({ saree, name, fabric, fabric_from, hsn, qty, price }) => ({ saree, name, region: '', fabric, hsn,
+    fabric_guess: { fabric, from: fabric_from }, qty: qty ?? undefined, price: price ?? undefined })),
 });
+
+const GUESSES = { name: 'From the name', before: 'As before for this HSN. Please check.', hsn: 'From the HSN code. Please check.' };
+
+// Says where a filled-in fabric comes from, until the person changes it.
+export const guessText = ({ saree, fabric, fabric_guess: guess }) =>
+  (!saree && fabric && guess?.fabric === fabric ? GUESSES[guess.from] : undefined);
+export const mustCheckFabric = (row) => !row.saree && (!row.fabric?.trim() || (Boolean(guessText(row)) && row.fabric_guess.from !== 'name'));
 
 // What one piece costs the shop: the price on the receipt, with GST when the person wants it.
 export const costOf = (price, { add_gst: addGst, gst_percent: percent }) =>
@@ -14,8 +22,8 @@ export const costOf = (price, { add_gst: addGst, gst_percent: percent }) =>
 
 export const toReceiveRequest = ({ add_gst, gst_percent, rows, ...details }) => ({
   ...details,
-  rows: rows.map(({ saree, name, fabric, hsn, qty, price }) => ({ qty, price: costOf(price, { add_gst, gst_percent }),
-    ...(saree ? { saree_id: saree._id, name: saree.name } : { name, fabric, hsn }) })),
+  rows: rows.map(({ saree, name, region, fabric, hsn, qty, price }) => ({ qty, price: costOf(price, { add_gst, gst_percent }),
+    ...(saree ? { saree_id: saree._id, name: saree.name } : { name, region, fabric, hsn }) })),
 });
 
 const add = (rows, valueOf) => rows.reduce((sum, row) => sum + (valueOf(row) || 0), 0);

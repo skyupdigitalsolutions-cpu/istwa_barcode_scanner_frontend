@@ -3,7 +3,7 @@ import { readRows, toMoney, toText } from './readRows.js';
 
 const COLUMNS = {
   sareename: 'name', name: 'name', purchaseprice: 'purchase_price', costprice: 'purchase_price', mrp: 'mrp', hsncode: 'hsn', hsn: 'hsn',
-  fabric: 'fabric', colour: 'colour', color: 'colour', designcode: 'sku', sku: 'sku',
+  region: 'region', fabric: 'fabric', colour: 'colour', color: 'colour', designcode: 'sku', sku: 'sku',
   stickers: 'stickers', stock: 'stock', stockpieces: 'stock', pieces: 'stock',
 };
 const REQUIRED = { name: 'Saree name', purchase_price: 'Purchase price', fabric: 'Fabric', stock: 'Stock' };
@@ -11,7 +11,7 @@ const REQUIRED = { name: 'Saree name', purchase_price: 'Purchase price', fabric:
 function toSaree(cells) {
   return {
     name: toText(cells.name), sku: toText(cells.sku), hsn: toText(cells.hsn), fabric: toText(cells.fabric),
-    colour: toText(cells.colour), purchase_price: toMoney(cells.purchase_price),
+    region: toText(cells.region), colour: toText(cells.colour), purchase_price: toMoney(cells.purchase_price),
     mrp: toMoney(cells.mrp),
     stock: toText(cells.stock) === '' ? undefined : Number(toText(cells.stock)),
   };

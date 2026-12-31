@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link2, Trash2, Unlink2 } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { formatRupees, sellingPriceFor } from '#shared';
-import { costOf } from '../../utils/receiptForm.js';
+import { costOf, guessText } from '../../utils/receiptForm.js';
 import { SareePicker } from '../sarees/SareePicker.jsx';
 import { SareeSummary } from '../sarees/SareeSummary.jsx';
 import { Badge } from '../ui/Badge.jsx';
@@ -30,12 +30,13 @@ function RowFacts({ row, cost, margins }) {
   );
 }
 
-function NewSareeFields({ name }) {
+function NewSareeFields({ name, fabricHint }) {
   return (
     <>
-      <div className="col-span-2 lg:col-span-4"><RegisteredField name={`${name}.name`} label="Saree name" required maxLength={100} /></div>
-      <div className="lg:col-span-2"><RegisteredField name={`${name}.fabric`} label="Fabric" required maxLength={50} placeholder="Silk" /></div>
-      <div className="lg:col-span-2"><RegisteredField name={`${name}.hsn`} label="HSN code" inputMode="numeric" maxLength={8} /></div>
+      <div className="col-span-2 lg:col-span-6"><RegisteredField name={`${name}.name`} label="Saree name" required maxLength={100} /></div>
+      <div className="lg:col-span-3"><RegisteredField name={`${name}.region`} label="Region" maxLength={50} placeholder="Gadwal" /></div>
+      <div className="lg:col-span-3"><RegisteredField name={`${name}.fabric`} label="Fabric" required maxLength={50} placeholder="Silk" hint={fabricHint} /></div>
+      <div className="col-span-2 lg:col-span-4"><RegisteredField name={`${name}.hsn`} label="HSN code" inputMode="numeric" maxLength={8} /></div>
     </>
   );
 }
@@ -48,6 +49,7 @@ export function ReceiptRow({ index, margins, onRemove }) {
   const [addGst, gstPercent] = useWatch({ name: ['add_gst', 'gst_percent'] });
   const [choosing, setChoosing] = useState(false);
   const { saree } = row;
+  const span = saree ? 'lg:col-span-2' : 'lg:col-span-4';
 
   return (
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
@@ -64,9 +66,9 @@ export function ReceiptRow({ index, margins, onRemove }) {
       <div className="grid grid-cols-2 items-start gap-3 lg:grid-cols-12">
         {saree
           ? <div className="col-span-2 lg:col-span-8"><SareeSummary saree={saree} /><p className="mt-1 text-sm text-muted">{saree.barcode}{Number.isInteger(saree.stock) && `, ${saree.stock} in stock`}</p></div>
-          : <NewSareeFields name={name} />}
-        <div className="lg:col-span-2"><ControlledField as={WholeNumberInput} name={`${name}.qty`} label="Pieces" required /></div>
-        <div className="lg:col-span-2"><ControlledField as={MoneyInput} name={`${name}.price`} label="Price (each)" required /></div>
+          : <NewSareeFields name={name} fabricHint={guessText(row)} />}
+        <div className={span}><ControlledField as={WholeNumberInput} name={`${name}.qty`} label="Pieces" required /></div>
+        <div className={span}><ControlledField as={MoneyInput} name={`${name}.price`} label="Price (each)" required /></div>
       </div>
       <RowFacts row={row} cost={costOf(row.price, { add_gst: addGst, gst_percent: gstPercent })} margins={margins} />
       {choosing && (
