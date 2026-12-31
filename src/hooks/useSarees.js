@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { changeStock, fillMrp, getSaree, listSarees, setSareeActive } from '../api/sarees.api.js';
+import { changeStock, fillMrp, getSaree, listSarees, removeSaree, setSareeActive } from '../api/sarees.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 
 export const useSarees = (params) => useQuery({
@@ -44,6 +44,20 @@ export function useFillMrp() {
       toast.success(count === 0 ? 'No saree without an MRP was found in your price ranges' : `MRP added to ${count} ${count === 1 ? 'saree' : 'sarees'}`);
     },
     onError: toast.error,
+  });
+}
+
+export function useRemoveSaree({ onRemoved }) {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: removeSaree,
+    onSuccess: () => toast.success('Saree moved to the recycle bin'),
+    onError: toast.error,
+    onSettled: () => {
+      onRemoved();
+      return queryClient.invalidateQueries({ queryKey: ['sarees'] });
+    },
   });
 }
 

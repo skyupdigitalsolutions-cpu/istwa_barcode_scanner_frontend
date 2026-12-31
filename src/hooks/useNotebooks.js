@@ -27,6 +27,6 @@ function useNotebookAction(mutationFn, { onDone, setError, message }) {
 
 export const useCreateNotebook = (options) => useNotebookAction(createNotebook, { message: 'Notebook created', ...options });
 export const useOpenNotebook = (options) => useNotebookAction(openNotebook, options);
-export const useDeleteNotebook = (options) => useNotebookAction(deleteNotebook, { message: 'Notebook deleted', ...options });
+export const useDeleteNotebook = (options) => useNotebookAction(deleteNotebook, { message: 'Notebook moved to the recycle bin', ...options });
 export const useSaveNote = (options) => useNotebookAction(saveNote, { message: 'Note saved', ...options });
-export const useDeleteNote = (options) => useNotebookAction(deleteNote, { message: 'Note deleted', ...options });
+export const useDeleteNote = (options) => useNotebookAction(deleteNote, { message: 'Note moved to the recycle bin', ...options });

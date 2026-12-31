@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Boxes, Eye, EyeOff, FileSpreadsheet, Pencil, Plus, Printer, ScanText, Tags } from 'lucide-react';
+import { Boxes, Eye, EyeOff, FileSpreadsheet, Pencil, Plus, Printer, ScanText, Tags, Trash2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { formatRupees } from '#shared';
+import { DeleteSareeDialog } from '../components/sarees/DeleteSareeDialog.jsx';
 import { PrintSelectedBar } from '../components/sarees/PrintSelectedBar.jsx';
 import { SareeSummary } from '../components/sarees/SareeSummary.jsx';
 import { StockCount } from '../components/sarees/StockCount.jsx';
@@ -17,6 +18,7 @@ import { Pagination } from '../components/ui/Pagination.jsx';
 import { QueryView } from '../components/ui/QueryView.jsx';
 import { SearchInput } from '../components/ui/SearchInput.jsx';
 import { Select } from '../components/ui/Select.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 import { useSarees, useSetSareeActive } from '../hooks/useSarees.js';
 import { useSelection } from '../hooks/useSelection.js';
@@ -32,6 +34,7 @@ const columns = [
 ];
 
 export function SareesPage() {
+  const { isOwner } = useAuth();
   const [text, setText] = useState('');
   const [params, setParams] = useSearchParams();
   const status = params.get('show') ?? 'active';
@@ -39,6 +42,7 @@ export function SareesPage() {
   const search = useDebouncedValue(text.trim());
   const sarees = useSarees({ search, page, ...(status === 'low' ? { status: 'active', stock: 'low' } : { status }) });
   const [stockOf, setStockOf] = useState(null);
+  const [removing, setRemoving] = useState(null);
   const setActive = useSetSareeActive();
   const navigate = useNavigate();
   const selection = useSelection();
@@ -51,6 +55,7 @@ export function SareesPage() {
       <IconLink icon={Pencil} label={`Edit ${saree.name}`} to={`/sarees/${saree._id}`} />
       <IconButton icon={saree.active ? EyeOff : Eye} label={`${saree.active ? 'Hide' : 'Show'} ${saree.name}`}
         disabled={setActive.isPending} onClick={() => setActive.mutate({ id: saree._id, active: !saree.active })} />
+      {isOwner && <IconButton icon={Trash2} label={`Delete ${saree.name}`} tone="text-danger" onClick={() => setRemoving(saree)} />}
     </>
   );
 
@@ -77,6 +82,7 @@ export function SareesPage() {
           ))}
       </QueryView>
       <PrintSelectedBar count={selection.rows.length} onClear={selection.clear} onPrint={printSelected} />
+      {removing && <DeleteSareeDialog saree={removing} onClose={() => { selection.change([removing], false); setRemoving(null); }} />}
       {stockOf && <StockDialog saree={stockOf} onClose={() => setStockOf(null)} />}
     </>
   );

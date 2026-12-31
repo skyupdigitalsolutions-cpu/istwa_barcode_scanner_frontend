@@ -21,6 +21,8 @@ export const purchaseQuerySchema = z.strictObject({ search, page, limit });
 
 export const customerQuerySchema = z.strictObject({ search, page, limit });
 
+export const trashQuerySchema = z.strictObject({ search, page, limit });
+
 export const followUpQuerySchema = z.strictObject({
   page, limit,
   show: z.enum(['due', 'open', 'done', 'all']).default('open'),

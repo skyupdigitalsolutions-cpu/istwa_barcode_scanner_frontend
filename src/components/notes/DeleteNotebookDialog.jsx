@@ -16,7 +16,7 @@ export function DeleteNotebookDialog({ notebook, onClose }) {
   }
   return (
     <ConfirmDialog title={`Delete ${notebook.name}?`} action="Delete notebook" loading={remove.isPending} onConfirm={confirm} onClose={onClose}>
-      <p className="mb-4">All its notes are deleted. This cannot be undone.</p>
+      <p className="mb-4">The notebook and its notes move to the recycle bin, still encrypted. The owner can restore them there.</p>
       {isOwner ? <p className="text-sm text-muted">As the owner, you can delete a notebook without its code, but you cannot read it.</p> : (
         <FormField label="Security code" required error={error}>
           {(field) => <PasswordInput {...field} autoComplete="off" value={code} onChange={(event) => { setCode(event.target.value); setError(null); }} />}

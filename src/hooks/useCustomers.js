@@ -35,7 +35,7 @@ export function useRemoveCustomer({ onRemoved }) {
     mutationFn: removeCustomer,
     onSuccess: () => {
       onRemoved();
-      toast.success('Customer removed');
+      toast.success('Customer moved to the recycle bin');
       return Promise.all([['customers', 'list'], ['follow-ups']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
     },
     onError: toast.error,

@@ -21,7 +21,7 @@ export function NoteItem({ notebook, note, onSaved, onDeleted }) {
       {mode === 'delete' && (
         <ConfirmDialog title="Delete this note?" action="Delete note" loading={remove.isPending} onClose={() => setMode('read')}
           onConfirm={() => remove.mutate({ id: notebook._id, noteId: note._id, code: notebook.code })}>
-          <p>This cannot be undone.</p>
+          <p>It moves to the recycle bin, still encrypted. The owner can restore it there.</p>
         </ConfirmDialog>
       )}
     </li>

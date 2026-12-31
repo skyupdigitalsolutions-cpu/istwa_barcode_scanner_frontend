@@ -61,7 +61,7 @@ export function useRemovePurchase({ onRemoved }) {
     mutationFn: removePurchase,
     onSuccess: async () => {
       await refresh();
-      toast.success('Purchase removed');
+      toast.success('Purchase moved to the recycle bin');
     },
     onError: toast.error,
     onSettled: onRemoved,

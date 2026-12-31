@@ -50,16 +50,16 @@ export function PurchasesPage() {
           : (
             <>
               <DataList columns={columns} rows={rows} actions={isOwner
-                ? (row) => <IconButton icon={Trash2} label={`Remove purchase of ${row.name}`} tone="text-danger" onClick={() => setRemoving(row)} /> : undefined} />
+                ? (row) => <IconButton icon={Trash2} label={`Delete purchase of ${row.name}`} tone="text-danger" onClick={() => setRemoving(row)} /> : undefined} />
               <Pagination page={page} total={total} onChange={setPage} />
             </>
           ))}
       </QueryView>
       {adding && <PurchaseDialog onClose={() => setAdding(false)} />}
       {removing && (
-        <ConfirmDialog title="Remove this purchase?" action="Remove purchase" loading={remove.isPending}
+        <ConfirmDialog title="Delete this purchase?" action="Delete purchase" loading={remove.isPending}
           onConfirm={() => remove.mutate(removing._id)} onClose={() => setRemoving(null)}>
-          <p>{removing.qty} pieces of {removing.name} are taken out of the stock again. This cannot be undone.</p>
+          <p>{removing.qty} pieces of {removing.name} are taken out of the stock again. The purchase moves to the recycle bin, and you can restore it there.</p>
         </ConfirmDialog>
       )}
     </>

@@ -34,7 +34,7 @@ function CustomerView({ customer }) {
     <>
       <PageHeader title={customer.name ?? customer.phone}>
         <Button variant="secondary" icon={Pencil} onClick={() => setOpen('edit')}>Edit</Button>
-        {isOwner && <Button variant="secondary" icon={Trash2} onClick={() => setOpen('remove')}>Remove</Button>}
+        {isOwner && <Button variant="secondary" icon={Trash2} onClick={() => setOpen('remove')}>Delete</Button>}
       </PageHeader>
       <div className="mb-5 grid items-start gap-5 md:grid-cols-2">
         <Card title="Details"><CustomerDetails customer={customer} /></Card>
@@ -45,8 +45,8 @@ function CustomerView({ customer }) {
       {bills.length > 0 ? <InvoiceList rows={bills} /> : <p className="text-muted">No bills yet.</p>}
       {open === 'edit' && <CustomerDialog customer={customer} onClose={close} />}
       {open === 'remove' && (
-        <ConfirmDialog title="Remove this customer?" action="Remove customer" loading={remove.isPending} onConfirm={() => remove.mutate(customer._id)} onClose={close}>
-          <p>The saved details and follow-ups are deleted. This cannot be undone. The bills stay in Invoices.</p>
+        <ConfirmDialog title="Delete this customer?" action="Delete customer" loading={remove.isPending} onConfirm={() => remove.mutate(customer._id)} onClose={close}>
+          <p>The saved details and follow-ups move to the recycle bin, and the owner can restore them there. The bills stay in Invoices.</p>
         </ConfirmDialog>
       )}
     </>

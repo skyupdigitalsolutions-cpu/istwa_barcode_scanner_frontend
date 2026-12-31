@@ -28,6 +28,7 @@ const ScanReceiptPage = page(() => import('./pages/ScanReceiptPage.jsx'), 'ScanR
 const ImportPurchasesPage = page(() => import('./pages/ImportPurchasesPage.jsx'), 'ImportPurchasesPage');
 const NotesPage = page(() => import('./pages/NotesPage.jsx'), 'NotesPage');
 const ReportsPage = page(() => import('./pages/ReportsPage.jsx'), 'ReportsPage');
+const TrashPage = page(() => import('./pages/TrashPage.jsx'), 'TrashPage');
 const SettingsPage = page(() => import('./pages/SettingsPage.jsx'), 'SettingsPage');
 
 // Loads the other pages quietly after the first one, so they open even if the internet drops.
@@ -65,6 +66,7 @@ export function AppRoutes() {
           <Route path="/account" element={<AccountPage />} />
           <Route element={<OwnerRoute />}>
             <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/trash" element={<TrashPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
