@@ -22,20 +22,22 @@ const states = STATES.map(({ code, name }) => ({ value: code, label: `${name} ($
 const papers = [{ value: 'a4', label: 'A4 page' }, { value: 'receipt', label: '80 mm receipt' }];
 
 function toFormValues(settings) {
-  const { logo_key: _, ...fields } = DEFAULT_SETTINGS;
+  const { logo_key: _logo, signature_key: _signature, ...fields } = DEFAULT_SETTINGS;
   return Object.fromEntries(Object.keys(fields).map((key) => [key, settings[key] ?? (key === 'low_stock_limit' ? undefined : '')]));
 }
 
 export function ShopSettingsForm({ settings }) {
   const [logo, setLogo] = useState(null);
   const [logoError, setLogoError] = useState(null);
+  const [signature, setSignature] = useState(null);
+  const [signatureError, setSignatureError] = useState(null);
   const form = useForm({ resolver: zodResolver(settingsSchema), defaultValues: toFormValues(settings) });
   const save = useSaveSettings({ setError: form.setError });
 
   return (
     <FormProvider {...form}>
       <form noValidate className="flex flex-col gap-5"
-        onSubmit={form.handleSubmit((values) => save.mutate({ values, logo }, { onSuccess: () => setLogo(null) }))}>
+        onSubmit={form.handleSubmit((values) => save.mutate({ values, logo, signature }, { onSuccess: () => { setLogo(null); setSignature(null); } }))}>
         <Card title="Shop">
           <div className="grid gap-4 md:grid-cols-2">
             <RegisteredField name="name" label="Shop name" required maxLength={100} />
@@ -47,6 +49,9 @@ export function ShopSettingsForm({ settings }) {
             <RegisteredField as={Textarea} name="address" label="Address" required maxLength={250} />
             <PhotoUpload label="Logo" file={logo} error={logoError} onSelect={setLogo} onError={setLogoError}
               currentUrl={settings.logo_key && photoUrl(settings.logo_key)} />
+            <PhotoUpload whole label="Signature on A4 invoices" hint="A photo of the signature on white paper. The paper is removed when you save."
+              file={signature} error={signatureError} onSelect={setSignature} onError={setSignatureError}
+              currentUrl={settings.signature_key && photoUrl(settings.signature_key)} />
           </div>
         </Card>
         <Card title="Billing and labels">

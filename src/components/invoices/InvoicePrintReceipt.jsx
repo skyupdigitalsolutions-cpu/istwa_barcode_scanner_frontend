@@ -7,7 +7,7 @@ import { BillNumber, CancelledNote, CustomerDetails, documentTitle, PaymentNote,
 export function InvoicePrintReceipt({ invoice }) {
   const isInterState = invoice.supply_state_code !== invoice.shop.state_code;
   return (
-    <article className="page-invoice-receipt mx-auto w-full max-w-sm bg-white text-sm text-black print:mx-0 print:w-receipt print:text-xs">
+    <article className="page-invoice-receipt mx-auto w-full max-w-sm bg-white text-sm text-black print:mx-0 print:w-receipt print:box-decoration-clone print:p-receipt-margin print:text-xs">
       <CancelledNote invoice={invoice} />
       <h2 className="mb-2 text-center text-base font-bold">{documentTitle(invoice)}</h2>
       <ShopDetails shop={invoice.shop} />

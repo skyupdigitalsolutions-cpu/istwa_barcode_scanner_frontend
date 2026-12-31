@@ -1,6 +1,9 @@
 import { billName, formatRupees, stateName } from '#shared';
+import { cn } from '../../utils/cn.js';
+import { useSettings } from '../../hooks/useSettings.js';
 import { formatShortDate } from '../../utils/formatDate.js';
 import { invoiceTotalRows } from '../../utils/invoiceTotalRows.js';
+import { photoUrl } from '../../utils/photoUrl.js';
 import { InvoiceItemsTable } from './InvoiceItemsTable.jsx';
 import { CancelledNote, CustomerDetails, documentTitle, PaymentNote, ShopLogo } from './InvoiceParts.jsx';
 
@@ -54,20 +57,34 @@ function Totals({ invoice, isInterState }) {
   );
 }
 
+function Signature({ shop, current }) {
+  const key = shop.signature_key ?? current?.signature_key;
+  return (
+    <div className="flex flex-col items-end font-bold">
+      <p>For {shop.name}</p>
+      {key ? <img src={photoUrl(key)} alt="Signature" className="my-1 h-16 max-w-48 object-contain" /> : <div className="h-12" />}
+      <p>Authorized Signatory</p>
+    </div>
+  );
+}
+
 function Contact({ shop }) {
   const items = [['Mobile', shop.phone], ['Website', shop.website], ['Email', shop.email]].filter(([, value]) => value);
   if (items.length === 0) return null;
   return (
-    <dl className={`${BAND} mx-auto mt-6 flex w-4/5 justify-around gap-4 px-4 py-2 text-center`}>
-      {items.map(([name, value]) => <div key={name}><dt className="uppercase">{name}</dt><dd className="break-words">{value}</dd></div>)}
+    <dl className={`${BAND} mx-auto flex w-4/5 justify-around gap-4 px-4 py-2 text-center`}>
+      {items.map(([name, value]) => <div key={name}><dt className="uppercase">{name}</dt><dd className={cn('break-words', name === 'Website' && 'underline')}>{value}</dd></div>)}
     </dl>
   );
 }
 
 export function InvoicePrintA4({ invoice }) {
   const isInterState = invoice.supply_state_code !== invoice.shop.state_code;
+  // How to reach the shop today, also on an invoice that is printed again later.
+  const { data: current } = useSettings();
+  const contact = { phone: current?.phone ?? invoice.shop.phone, website: current?.website ?? invoice.shop.website, email: current?.email ?? invoice.shop.email };
   return (
-    <article className="page-invoice-a4 bg-white px-0.5 text-sm text-black">
+    <article className="page-invoice-a4 flex flex-col bg-white px-0.5 text-sm text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
       <CancelledNote invoice={invoice} />
       <Header invoice={invoice} />
       <div className="flex justify-between gap-6 px-1 pt-2 pb-6">
@@ -76,10 +93,8 @@ export function InvoicePrintA4({ invoice }) {
       </div>
       <InvoiceItemsTable lines={invoice.lines} />
       <Totals invoice={invoice} isInterState={isInterState} />
-      <footer className="mt-3 break-inside-avoid border-t border-line pt-3">
-        <div className="text-right font-bold"><p>For {invoice.shop.name}</p><p className="mt-12">Authorized Signatory</p></div>
-        <Contact shop={invoice.shop} />
-      </footer>
+      <div className="mt-3 break-inside-avoid border-t border-line pt-3"><Signature shop={invoice.shop} current={current} /></div>
+      <footer className="mt-auto break-inside-avoid pt-6"><Contact shop={contact} /></footer>
     </article>
   );
 }

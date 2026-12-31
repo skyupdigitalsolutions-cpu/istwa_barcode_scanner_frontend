@@ -56,7 +56,7 @@ src/
 ## 5. Adding stock
 
 **Purchases > Scan receipt** reads a photo or PDF of any supplier's receipt. Check the rows, then save: new sarees get a barcode,
-selling price and stock, and known sarees get more pieces. It needs `ANTHROPIC_API_KEY` in the backend.
+selling price and stock, and known sarees get more pieces. It needs `OPENAI_API_KEY` in the backend.
 
 ### From Excel
 

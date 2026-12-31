@@ -55,8 +55,8 @@ export const settingsSchema = z
   });
 
 export const DEFAULT_SETTINGS = {
-  name: '', address: '', phone: '', website: '', email: '', gstin: '', state_code: '',
+  name: '', address: '', phone: '', website: 'www.istwa.in', email: 'Contact@istwa.in', gstin: '', state_code: '',
   invoice_prefix: 'IST', gst_rates: [500, 1800], default_gst_bp: 500, max_discount_bp: 1000,
   gst_added: true, round_off: true, low_stock_limit: 2, margin_rules: [],
-  label_size: 'md', invoice_paper: 'a4', logo_key: null,
+  label_size: 'md', invoice_paper: 'a4', logo_key: null, signature_key: null,
 };

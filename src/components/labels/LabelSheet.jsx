@@ -13,7 +13,7 @@ export function LabelSheet({ entries, size, fields }) {
     <div className="hidden print:block">
       {size === A4_SHEET
         ? toPages(stickers).map((page) => (
-          <div key={page[0].key} className="flex w-sheet-w flex-wrap content-start gap-x-sheet-gap-x gap-y-sheet-gap-y break-after-page page-label-a4 last:break-after-auto">
+          <div key={page[0].key} className="flex w-sheet-w p-sheet-margin flex-wrap content-start gap-x-sheet-gap-x gap-y-sheet-gap-y break-after-page page-label-a4 last:break-after-auto">
             {page.map(({ key, saree }) => <SheetLabel key={key} saree={saree} fields={fields} />)}
           </div>
         ))

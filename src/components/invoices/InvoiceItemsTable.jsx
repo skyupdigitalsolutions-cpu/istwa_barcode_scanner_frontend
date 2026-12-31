@@ -1,7 +1,7 @@
 import { formatRupees } from '#shared';
 import { MixedRate } from './MixedRate.jsx';
 
-const ROWS = 8;
+const ROWS = 6;
 const CELLS = '*:px-3 *:py-2';
 
 function ItemRow({ line, index, lines }) {

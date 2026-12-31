@@ -29,7 +29,11 @@
   --spacing-label-md-h: 30mm;
   --spacing-label-lg-w: 60mm;
   --spacing-label-lg-h: 40mm;
-  --spacing-sheet-w: 190mm;
+  --spacing-sheet-w: 210mm;
+  --spacing-sheet-margin: 10mm;
+  /* 1 mm less than the paper, so that rounding never starts a second page. */
+  --spacing-a4-h: 296mm;
+  --spacing-a4-margin: 12mm;
   --spacing-sheet-label-w: 62mm;
   --spacing-sheet-label-h: 33mm;
   --spacing-sheet-gap-x: 2mm;
@@ -39,7 +43,8 @@
   --spacing-code128-old-w: 27.5mm;
   --spacing-code128-h: 9mm;
   --spacing-qr: 14.5mm;
-  --spacing-receipt: 72mm;
+  --spacing-receipt: 80mm;
+  --spacing-receipt-margin: 4mm;
 
   --text-label: 7pt;
   --text-label--line-height: 8pt;
@@ -61,9 +66,11 @@
 @page label-sm { size: 40mm 25mm; margin: 0; }
 @page label-md { size: 50mm 30mm; margin: 0; }
 @page label-lg { size: 60mm 40mm; margin: 0; }
-@page label-a4 { size: A4; margin: 10mm; }
-@page invoice-a4 { size: A4; margin: 12mm; }
-@page invoice-receipt { size: 80mm 200mm; margin: 4mm; }
+/* Browsers print the date, the page title and the web address in the page margins. Without margins they are left out.
+   The space around the content is inside the page instead. */
+@page label-a4 { size: A4; margin: 0; }
+@page invoice-a4 { size: A4; margin: 0; }
+@page invoice-receipt { size: 80mm 200mm; margin: 0; }
 
 @utility page-label-sm { page: label-sm; }
 @utility page-label-md { page: label-md; }

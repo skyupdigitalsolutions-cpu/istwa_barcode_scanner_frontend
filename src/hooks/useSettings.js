@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getSettings, saveSettings, uploadLogo } from '../api/settings.api.js';
+import { getSettings, saveSettings, uploadLogo, uploadSignature } from '../api/settings.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { showServerErrors } from '../utils/showServerErrors.js';
 
@@ -11,9 +11,11 @@ export function useSaveSettings({ setError }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ values, logo }) => {
-      const saved = await saveSettings(values);
-      return logo ? uploadLogo(logo) : saved;
+    mutationFn: async ({ values, logo, signature }) => {
+      let saved = await saveSettings(values);
+      if (logo) saved = await uploadLogo(logo);
+      if (signature) saved = await uploadSignature(signature);
+      return saved;
     },
     onSuccess: (settings) => {
       queryClient.setQueryData(KEY, settings);
