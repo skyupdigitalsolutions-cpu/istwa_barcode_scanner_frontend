@@ -76,7 +76,7 @@ function Totals({ invoice, isInterState }) {
 function Watermark() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-8 print:fixed">
-      <img src="/istwa-mark.svg" alt="" className="h-60 max-w-none" />
+      <img src="/istwa-mark.svg" alt="" className="h-39 max-w-none" />
     </div>
   );
 }
