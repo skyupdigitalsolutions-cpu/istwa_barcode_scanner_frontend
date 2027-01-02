@@ -29,8 +29,7 @@ export const toRequest = (draft, total) => ({
   customer: draft.customer,
   delivery_state_code: draft.delivery_state_code,
   items: draft.items.map((item) => ({ ...(item.manual
-    ? { manual: { name: item.name, hsn: item.hsn ?? undefined, price: item.price, is_saree: item.is_saree } } : { barcode: item.barcode }), qty: item.qty, discount: discountOf(item), gst_bp: draft.with_gst ? item.gst_bp : undefined })),
-  with_gst: draft.with_gst,
+    ? { manual: { name: item.name, hsn: item.hsn ?? undefined, price: item.price, is_saree: item.is_saree } } : { barcode: item.barcode }), qty: item.qty, discount: discountOf(item), gst_bp: item.gst_bp })),
   round_off: draft.round_off ?? true,
   payments: toPayments(draft.payment, total),
   expected_total: total,
@@ -55,5 +54,5 @@ export function checkDraft(draft, total, maxDiscount) {
 // The bill as it will look, before it has a number.
 export const toPreviewInvoice = ({ draft, values, lines, totals, settings }) => ({
   status: 'active', payments: values.payments, ...(draft.payment.status === PENDING ? { sale_no: 'Preview' } : { invoice_no: 'Preview' }), created_at: new Date(), shop: settings, lines, totals,
-  gst_added: draft.gst_added, with_gst: draft.with_gst, replaces_no: draft.replaces?.no, customer: values.customer, supply_state_code: draft.delivery_state_code || settings.state_code,
+  gst_added: draft.gst_added, replaces_no: draft.replaces?.no, customer: values.customer, supply_state_code: draft.delivery_state_code || settings.state_code,
 });

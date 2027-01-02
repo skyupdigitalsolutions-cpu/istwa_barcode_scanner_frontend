@@ -22,6 +22,7 @@ const CustomersPage = page(() => import('./pages/CustomersPage.jsx'), 'Customers
 const CustomerPage = page(() => import('./pages/CustomerPage.jsx'), 'CustomerPage');
 const FollowUpsPage = page(() => import('./pages/FollowUpsPage.jsx'), 'FollowUpsPage');
 const AccountPage = page(() => import('./pages/AccountPage.jsx'), 'AccountPage');
+const ForgotPasswordPage = page(() => import('./pages/ForgotPasswordPage.jsx'), 'ForgotPasswordPage');
 const PhoneScannerPage = page(() => import('./pages/PhoneScannerPage.jsx'), 'PhoneScannerPage');
 const PurchasesPage = page(() => import('./pages/PurchasesPage.jsx'), 'PurchasesPage');
 const ScanReceiptPage = page(() => import('./pages/ScanReceiptPage.jsx'), 'ScanReceiptPage');
@@ -44,6 +45,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<Suspense fallback={<Skeleton />}><ForgotPasswordPage /></Suspense>} />
       <Route path="/phone" element={<Suspense fallback={<Skeleton />}><PhoneScannerPage /></Suspense>} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>

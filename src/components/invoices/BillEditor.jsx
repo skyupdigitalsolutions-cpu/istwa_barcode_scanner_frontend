@@ -20,7 +20,6 @@ import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 import { Checkbox } from '../ui/Checkbox.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
-import { BillTypeField } from './BillTypeField.jsx';
 import { CorrectionNote } from './CorrectionNote.jsx';
 import { CustomerFields } from './CustomerFields.jsx';
 import { GstRateSelect } from './GstRateSelect.jsx';
@@ -55,7 +54,7 @@ export function BillEditor({ settings }) {
   const scan = useScanSaree((saree) => add(saree));
 
   const bill = { ...draft, round_off: draft.round_off ?? settings.round_off, gst_added: draft.gst_added ?? settings.gst_added,
-    items: draft.items.map((item) => ({ ...item, gst_bp: draft.with_gst ? draft.gst_bp ?? gstRateFor(item, settings) : 0 })) };
+    items: draft.items.map((item) => ({ ...item, gst_bp: draft.gst_bp ?? gstRateFor(item, settings) })) };
   const isPending = draft.payment.status === PENDING;
   const buttonText = isPending ? 'Save sale' : 'Generate invoice';
   const { lines, totals, isInterState } = previewInvoice(bill, settings.state_code);
@@ -116,7 +115,7 @@ export function BillEditor({ settings }) {
       <div className="flex min-w-0 flex-col gap-4 md:col-span-2">
         <CustomerFields key={draft.request_id} draft={draft} total={totals.total} settings={settings} errors={errors}
           onChange={(values) => dispatch({ type: 'details', values })} />
-        {draft.with_gst && draft.customer.gstin && withoutHsn.length > 0 && (
+        {draft.customer.gstin && withoutHsn.length > 0 && (
           <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
             HSN code is missing for {withoutHsn.join(', ')}. Bills for a customer with GSTIN need it.
           </p>
@@ -124,9 +123,8 @@ export function BillEditor({ settings }) {
         <PaymentFields payment={draft.payment} total={totals.total} errors={errors}
           onChange={(payment) => dispatch({ type: 'details', values: { payment } })} />
         <Card>
-          <BillTypeField withGst={draft.with_gst} prefix={settings.invoice_prefix} onChange={(value) => dispatch({ type: 'details', values: { with_gst: value } })} />
-          {draft.with_gst && <GstRateSelect items={bill.items} rates={settings.gst_rates} onChange={(rate) => dispatch({ type: 'details', values: { gst_bp: rate } })} />}
-          <InvoiceTotals lines={lines} totals={totals} isInterState={isInterState} gstAdded={bill.gst_added} withGst={draft.with_gst} />
+          <GstRateSelect items={bill.items} rates={settings.gst_rates} onChange={(rate) => dispatch({ type: 'details', values: { gst_bp: rate } })} />
+          <InvoiceTotals lines={lines} totals={totals} isInterState={isInterState} gstAdded={bill.gst_added} />
           <Checkbox label="Round off to a whole rupee" checked={bill.round_off}
             onChange={(event) => dispatch({ type: 'details', values: { round_off: event.target.checked } })} />
           <div className="mt-4 hidden flex-col gap-2 md:flex">

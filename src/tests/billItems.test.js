@@ -34,7 +34,7 @@ test('the invoice date has dashes', () => {
   expect(formatShortDate('2026-01-04T20:00:00Z')).toBe('05-01-2026');
 });
 
-test('a bill without GST has no tax rows', () => {
+test('an earlier bill without GST still has no tax rows', () => {
   const lines = [{ price: 100000, qty: 2, discount: 5000, gst_bp: 0, amount: 195000, taxable: 195000, cgst: 0, sgst: 0, igst: 0 }];
   const rows = invoiceTotalRows({ lines, totals: { taxable: 195000, round_off: 0 }, isInterState: false, gstAdded: false, withGst: false });
   expect(rows).toEqual([['Subtotal', 200000], ['Discount', 5000]]);

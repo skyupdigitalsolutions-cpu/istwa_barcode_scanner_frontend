@@ -1,4 +1,4 @@
-import { billName, indianDate, indianToday, NOT_RECORDED, withDashes } from '#shared';
+import { billName, indianDate, indianToday, isWithGst, NOT_RECORDED, withDashes } from '#shared';
 import { createId } from '../utils/createId.js';
 
 export const EMPTY_CUSTOMER = { name: '', phone: '', gstin: '', address: '', state_code: '' };
@@ -13,7 +13,7 @@ export const createPaymentRow = () => ({ method: 'cash', amount: undefined, date
 // round_off is null until someone changes it for this bill. Until then the choice in Settings is used.
 export const createDraft = () => ({
   request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, send_whatsapp: null, last: null, replaces: null,
-  with_gst: true, gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
+  gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
 });
 
 function oldPayments({ status, payments = [] }) {
@@ -36,11 +36,11 @@ export const invoiceToDraft = (invoice) => ({
   replaces: { id: invoice._id, no: billName(invoice) },
   round_off: invoice.rounded ?? true,
   gst_added: invoice.gst_added ?? false,
-  with_gst: invoice.with_gst ?? true,
   payment: oldPayments(invoice),
   items: invoice.lines.map((line) => ({ barcode: line.manual ? manualKey() : withDashes(line.barcode),
     ...(line.manual && { manual: true, is_saree: line.is_saree }), name: line.name, price: line.price,
-    gst_bp: invoice.with_gst === false ? undefined : line.gst_bp,
+    // An old bill without GST gets the usual rate when it is corrected.
+    gst_bp: isWithGst(invoice) ? line.gst_bp : undefined,
     hsn: line.hsn, qty: line.qty, discount: line.discount, fixed: true })),
   customer: { ...EMPTY_CUSTOMER, ...invoice.customer },
   delivery_state_code: invoice.supply_state_code === invoice.shop.state_code ? '' : invoice.supply_state_code,

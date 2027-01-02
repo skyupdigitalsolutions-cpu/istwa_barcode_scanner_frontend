@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
-import { OWNER } from '#shared';
+import { OWNER, resetPhoneOf } from '#shared';
 import { useUsers } from '../../hooks/useUsers.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -12,6 +12,7 @@ import { StaffDialog } from './StaffDialog.jsx';
 const columns = [
   { header: 'Name', render: (user) => user.name },
   { header: 'Login', render: (user) => user.login },
+  { header: 'Password code goes to', render: (user) => resetPhoneOf(user) ?? <span className="text-warning">No number</span> },
   { header: 'Role', render: (user) => (user.role === OWNER ? 'Owner' : 'Staff') },
   { header: 'Status', render: (user) => <Badge tone={user.active ? 'success' : 'warning'}>{user.active ? 'Active' : 'Blocked'}</Badge> },
 ];

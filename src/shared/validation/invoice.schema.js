@@ -56,8 +56,8 @@ export const invoiceSchema = z
       discount: paise('Discount').min(0, 'Discount cannot be negative'),
       gst_bp: z.number().int().min(0).max(10000).optional(),
     }).refine((item) => Boolean(item.barcode) !== Boolean(item.manual), { path: ['barcode'], message: 'Scan or enter a barcode' })).min(1, 'Add at least one saree').max(100, 'An invoice can have 100 items at most'),
-    // false: an invoice without GST, with its own numbers.
-    with_gst: z.boolean().default(true),
+    // Every bill has GST. Pages that were opened before this rule still send "true".
+    with_gst: z.literal(true, 'Bills without GST are no longer possible. Refresh the page.').optional(),
     round_off: z.boolean().default(true),
     // Empty or less than the total: the sale is saved with its payment pending.
     payments: z.array(paymentSchema).max(10, 'A bill can have 10 payments at most').default([]),

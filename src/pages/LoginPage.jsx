@@ -1,44 +1,36 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { CircleAlert, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { loginSchema } from '#shared';
 import { login } from '../api/auth.api.js';
+import { LoginLayout } from '../components/layout/LoginLayout.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { ErrorNote } from '../components/ui/ErrorNote.jsx';
 import { RegisteredField } from '../components/ui/fields.jsx';
-import { Logo } from '../components/ui/Logo.jsx';
 import { PasswordInput } from '../components/ui/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getErrorMessage } from '../utils/getErrorMessage.js';
 
 export function LoginPage() {
   const { user, setUser } = useAuth();
   const { state } = useLocation();
-  const form = useForm({ resolver: zodResolver(loginSchema), defaultValues: { login: '', password: '' } });
+  const form = useForm({ resolver: zodResolver(loginSchema), defaultValues: { login: state?.login ?? '', password: '' } });
   const signIn = useMutation({ mutationFn: login, onSuccess: setUser });
 
   if (user) return <Navigate to={state?.from ?? '/sarees'} replace />;
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
-      <div className="border-b-8 border-double border-zari bg-white px-6 py-6 lg:grid lg:w-1/2 lg:place-items-center lg:border-r-8 lg:border-b-0 lg:p-14">
-        <Logo className="mx-auto h-40 lg:h-112" />
-      </div>
-      <main className="grid flex-1 place-items-start px-6 py-8 lg:place-items-center">
-        <FormProvider {...form}>
-          <form noValidate className="flex w-full max-w-sm flex-col gap-4 justify-self-center" onSubmit={form.handleSubmit((values) => signIn.mutate(values))}>
-            <h1 className="text-2xl font-semibold">Log in</h1>
-            {signIn.isError && (
-              <p role="alert" className="flex gap-2 rounded-lg bg-danger-soft p-3 text-danger">
-                <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />{getErrorMessage(signIn.error)}
-              </p>
-            )}
-            <RegisteredField name="login" label="Email or mobile number" autoComplete="username" autoCapitalize="none" autoFocus />
-            <RegisteredField as={PasswordInput} name="password" label="Password" autoComplete="current-password" />
-            <Button type="submit" icon={LogIn} loading={signIn.isPending}>Log in</Button>
-          </form>
-        </FormProvider>
-      </main>
-    </div>
+    <LoginLayout>
+      <FormProvider {...form}>
+        <form noValidate className="flex flex-col gap-4" onSubmit={form.handleSubmit((values) => signIn.mutate(values))}>
+          <h1 className="text-2xl font-semibold">Log in</h1>
+          <ErrorNote error={signIn.error} />
+          <RegisteredField name="login" label="Email or mobile number" autoComplete="username" autoCapitalize="none" autoFocus />
+          <RegisteredField as={PasswordInput} name="password" label="Password" autoComplete="current-password" />
+          <Button type="submit" icon={LogIn} loading={signIn.isPending}>Log in</Button>
+          <Link to="/forgot-password" className="inline-flex min-h-11 items-center self-center font-medium text-brand-600 underline">Forgot password?</Link>
+        </form>
+      </FormProvider>
+    </LoginLayout>
   );
 }

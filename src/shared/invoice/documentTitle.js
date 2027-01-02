@@ -1,3 +1,4 @@
+// Every new bill has GST. Older ones without it still print as they were given to the customer.
 export const isWithGst = (invoice) => invoice.with_gst !== false;
 
 // A sale is an invoice only after it is fully paid.

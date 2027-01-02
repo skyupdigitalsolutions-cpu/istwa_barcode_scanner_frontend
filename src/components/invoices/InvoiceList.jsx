@@ -12,7 +12,7 @@ function Status({ invoice }) {
 }
 
 const columns = [
-  { header: 'Invoice', render: (invoice) => <span className="flex flex-wrap items-center gap-2 tabular-nums">{billName(invoice)}{invoice.with_gst === false && <Badge tone="warning">Without GST</Badge>}</span> },
+  { header: 'Invoice', render: (invoice) => <span className="tabular-nums">{billName(invoice)}</span> },
   { header: 'Date', render: (invoice) => formatDateTime(invoice.created_at) },
   { header: 'Customer', render: (invoice) => invoice.customer.name ?? invoice.customer.phone ?? 'Walk-in customer' },
   { header: 'Total', render: (invoice) => <span className="font-medium">{formatRupees(invoice.totals.total)}</span> },
