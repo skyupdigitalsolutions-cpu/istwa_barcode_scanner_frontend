@@ -1,20 +1,10 @@
 import { billName, formatRupees, NOT_RECORDED, paymentLabel, stateName, sumPayments } from '#shared';
-import { cn } from '../../utils/cn.js';
 import { formatDateTime } from '../../utils/formatDate.js';
-import { useSettings } from '../../hooks/useSettings.js';
-import { SavedPicture } from '../ui/SavedPicture.jsx';
-
-// The logo from Settings, or the one the bill was made with. The ISTWA artwork is used when neither can be shown.
-export function ShopLogo({ shop, artwork, className }) {
-  const { data: current } = useSettings();
-  const style = cn('max-w-full object-contain', className);
-  return <SavedPicture keys={[current?.logo_key, shop.logo_key]} alt="" className={style} instead={<img src={artwork} alt="ISTWA" className={style} />} />;
-}
 
 export function ShopDetails({ shop }) {
   return (
     <div>
-      <ShopLogo shop={shop} artwork="/istwa-receipt-logo.svg" className="mx-auto mb-3 h-40" />
+      <img src="/istwa-receipt-logo.svg" alt="ISTWA" className="mx-auto mb-3 h-40" />
       <p className="text-lg font-bold">{shop.name}</p>
       <p className="whitespace-pre-line">{shop.address}</p>
       <p>{stateName(shop.state_code)} ({shop.state_code})</p>

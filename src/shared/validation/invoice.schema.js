@@ -7,9 +7,10 @@ import { paymentSchema } from './payment.schema.js';
 // CGST Rule 46: from ₹50,000 the customer's name, address and state are needed.
 export const LARGE_INVOICE = 5000000;
 
+// Every bill needs the name and the mobile number of the customer.
 export const customerSchema = z.strictObject({
-  name: optional(z.string().trim().max(100, 'Name is too long')),
-  phone: optional(phone),
+  name: text('Name', 100),
+  phone: z.preprocess((value) => value ?? '', phone),
   gstin: optional(gstin),
   address: optional(z.string().trim().max(250, 'Address is too long')),
   state_code: optional(stateCode),
@@ -18,7 +19,6 @@ export const customerSchema = z.strictObject({
 function checkCustomer(ctx, customer, isNeeded, path = []) {
   const report = (field, message) => ctx.addIssue({ code: 'custom', path: [...path, field], message });
   if (isNeeded || customer.gstin) {
-    if (!customer.name) report('name', 'Name is required for this invoice');
     if (!customer.address) report('address', 'Address is required for this invoice');
     if (!customer.state_code) report('state_code', 'State is required for this invoice');
   }
@@ -68,9 +68,6 @@ export const invoiceSchema = z
     const { customer, items } = invoice;
     const isNeeded = invoice.expected_total >= LARGE_INVOICE || Boolean(invoice.delivery_state_code);
     checkCustomer(ctx, customer, isNeeded, ['customer']);
-    if (invoice.follow_up && !customer.phone) {
-      ctx.addIssue({ code: 'custom', path: ['customer', 'phone'], message: 'A follow-up needs the mobile number' });
-    }
     if (sumPayments(invoice.payments) > invoice.expected_total) {
       ctx.addIssue({ code: 'custom', path: ['payments'], message: 'The payments are more than the total' });
     }

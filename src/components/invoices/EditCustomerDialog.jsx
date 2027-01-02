@@ -16,7 +16,7 @@ export function EditCustomerDialog({ invoice, onClose }) {
     <Modal title={`Edit customer of ${billName(invoice)}`} onClose={onClose}>
       <FormProvider {...form}>
         <form noValidate className="flex flex-col gap-4" onSubmit={form.handleSubmit((customer) => save.mutate({ id: invoice._id, customer }))}>
-          <CustomerFormFields nameRequired={isNeeded} addressRequired={isNeeded} />
+          <CustomerFormFields addressRequired={isNeeded} />
           <p className="text-sm text-muted">The invoice number, items and total stay the same. The earlier details are kept in the history.</p>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={onClose}>Go back</Button>

@@ -14,7 +14,7 @@ export function CustomerDialog({ customer, onClose, onSaved = onClose }) {
     <Modal title={customer ? 'Edit customer' : 'Add customer'} onClose={onClose}>
       <FormProvider {...form}>
         <form noValidate className="flex flex-col gap-4" onSubmit={form.handleSubmit((values) => save.mutate({ id: customer?._id, values }))}>
-          <CustomerFormFields nameRequired phoneRequired />
+          <CustomerFormFields />
           {customer && <p className="text-sm text-muted">Bills that are already made keep their old details.</p>}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={onClose}>Go back</Button>

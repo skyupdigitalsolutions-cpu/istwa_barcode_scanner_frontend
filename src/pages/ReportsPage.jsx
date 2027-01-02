@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Boxes, Clock, Download, Printer, Wallet } from 'lucide-react';
+import { Boxes, Clock, Download, PackagePlus, Printer, Wallet } from 'lucide-react';
 import { Link } from 'react-router';
 import { formatRupees, paymentLabel, reportQuerySchema } from '#shared';
-import { PurchaseTile } from '../components/reports/PurchaseTile.jsx';
 import { RangePicker, thisMonth } from '../components/reports/RangePicker.jsx';
 import { ReportTable } from '../components/reports/ReportTable.jsx';
 import { SalesChart } from '../components/reports/SalesChart.jsx';
@@ -26,7 +25,7 @@ const pieces = (count) => `${count} ${count === 1 ? 'piece' : 'pieces'}`;
 const toCsvRow = (row) => ({ Date: row.date, Bills: row.bills, Pieces: row.pieces, Sales: row.sales / 100, Cash: row.cash / 100,
   UPI: row.upi / 100, Other: row.other / 100, Collected: row.collected / 100 });
 
-function Report({ report, onShow }) {
+function Report({ report }) {
   const { range, sales, collected, pending, purchases, stock, days, sarees, fabrics } = report;
   const share = (amount, total) => `${total > 0 ? Math.round((amount / total) * 100) : 0}% of the total`;
   const methods = Object.entries(collected.methods).sort(([, a], [, b]) => b - a)
@@ -48,7 +47,7 @@ function Report({ report, onShow }) {
         <StatTile icon={Clock} label="Payment pending now" value={formatRupees(pending.balance)}>
           {pending.bills > 0 ? <Link to="/invoices?show=pending" className="text-brand-600 underline">{pending.bills} {pending.bills === 1 ? 'sale' : 'sales'}</Link> : 'Nothing pending'}
         </StatTile>
-        <PurchaseTile purchases={purchases} range={range} onShow={onShow} />
+        <StatTile icon={PackagePlus} label="Purchases added" value={formatRupees(purchases.amount)}>{pieces(purchases.pieces)}{purchases.gst > 0 && `, with ${formatRupees(purchases.gst)} GST`}</StatTile>
         <StatTile icon={Boxes} label="In stock now" value={pieces(stock.pieces)}>
           Bought for {formatRupees(stock.cost)}.{' '}
           {stock.low > 0 && <Link to="/sarees?show=low" className="text-brand-600 underline">{stock.low} low or out of stock</Link>}
@@ -83,7 +82,7 @@ export function ReportsPage() {
       </PageHeader>
       <RangePicker range={range} error={problem} onChange={change} />
       <h2 className="mb-3 font-medium">{formatDate(shown.from)} to {formatDate(shown.to)}</h2>
-      <QueryView query={report}>{(data) => <Report report={data} onShow={change} />}</QueryView>
+      <QueryView query={report}>{(data) => <Report report={data} />}</QueryView>
     </>
   );
 }

@@ -13,6 +13,9 @@ import { fromHundredths, toHundredths } from '../utils/numbers.js';
 const silk = { barcode: 'IST-SIL-001', name: 'Silk', price: 250000, gst_bp: 500, stock: 9 };
 const add = (draft, saree) => draftReducer(draft, { type: 'add', saree });
 
+const customer = { ...createDraft().customer, name: 'Asha', phone: '9000000099' };
+const newDraft = () => ({ ...createDraft(), customer });
+
 test('rupees to paise without decimal errors', () => {
   for (const [text, paise] of [['1.15', 115], ['2,500', 250000], ['10.55', 1055], ['4.35', 435], ['0', 0]]) {
     expect(toHundredths(text)).toBe(paise);
@@ -65,7 +68,7 @@ test('scanning again adds one, and prices can be refreshed', () => {
 
 test('large bills need customer details, and discounts have a limit', () => {
   const draft = add(createDraft(), { ...silk, price: 5000000 });
-  expect(checkDraft(draft, 5000000, 1000).errors['customer.name']).toMatch(/required/);
+  expect(checkDraft({ ...draft, customer }, 5000000, 1000).errors['customer.address']).toMatch(/required/);
   const discounted = draftReducer(add(createDraft(), silk), { type: 'change', barcode: silk.barcode, values: { discount: 25001 } });
   expect(checkDraft(discounted, 224999, 1000).errors['items.0.discount']).toBe('Highest discount: ₹250.00 (10%)');
 });
@@ -73,7 +76,7 @@ test('large bills need customer details, and discounts have a limit', () => {
 test('a bill cannot have more pieces than the stock', () => {
   const draft = add(add(createDraft(), { ...silk, stock: 1 }), { ...silk, stock: 1 });
   expect(checkDraft(draft, 500000, 1000).errors['items.0.qty']).toBe('Only 1 in stock');
-  const notCounted = add(createDraft(), { ...silk, stock: undefined });
+  const notCounted = add(newDraft(), { ...silk, stock: undefined });
   expect(checkDraft(notCounted, 250000, 1000).isValid).toBe(true);
 });
 
@@ -120,17 +123,17 @@ test('import understands Excel values, explains problems and works out the selli
 });
 
 test('a bill being corrected keeps its old prices', () => {
-  const invoice = { _id: 'a'.repeat(24), invoice_no: 'IST/2026-27/001', customer: { name: 'Asha' }, supply_state_code: '27',
+  const invoice = { _id: 'a'.repeat(24), invoice_no: 'IST/2026-27/001', customer: { name: 'Asha', phone: '9000000099' }, supply_state_code: '27',
     shop: { state_code: '27' }, lines: [{ ...silk, hsn: '5007', qty: 2, discount: 0 }] };
   let draft = add(invoiceToDraft(invoice), { ...silk, price: 999900 });
   draft = draftReducer(draft, { type: 'refresh', sarees: [{ ...silk, price: 999900 }] });
   expect(draft.items).toMatchObject([{ qty: 3, price: 250000 }]);
-  expect(draft.customer).toMatchObject({ name: 'Asha', phone: '' });
+  expect(draft.customer).toMatchObject({ name: 'Asha', gstin: '' });
   expect(checkDraft(draft, 750000, 1000).values.replaces).toBe(invoice._id);
 });
 
 test('a discount in percent follows the quantity', () => {
-  const draft = draftReducer(add(add(createDraft(), silk), silk), { type: 'change', barcode: silk.barcode, values: { discount_type: 'percent', percent: 1000 } });
+  const draft = draftReducer(add(add(newDraft(), silk), silk), { type: 'change', barcode: silk.barcode, values: { discount_type: 'percent', percent: 1000 } });
   expect(previewInvoice(draft, '27').lines[0].amount).toBe(450000);
   const { values, isValid } = checkDraft(draft, 450000, 1000);
   expect(isValid).toBe(true);
@@ -140,7 +143,7 @@ test('a discount in percent follows the quantity', () => {
 
 test('two payment methods share the total, and round off can be switched off', () => {
   const upi = { ...createPaymentRow(), method: 'upi', amount: 100000 };
-  const draft = { ...add(createDraft(), { ...silk, price: 250050 }), round_off: false };
+  const draft = { ...add(newDraft(), { ...silk, price: 250050 }), round_off: false };
   expect(previewInvoice(draft, '27').totals.total).toBe(250050);
   draft.payment.rows.push(upi);
   expect(checkDraft(draft, 250050, 1000).values.payments.map((p) => p.amount)).toEqual([150050, 100000]);
@@ -148,10 +151,17 @@ test('two payment methods share the total, and round off can be switched off', (
   expect(checkDraft(draft, 250050, 1000).errors.payments).toMatch(/more than the total/);
 });
 
-test('a pending sale needs a name and less than the total', () => {
-  const draft = { ...add(createDraft(), silk), payment: { status: PENDING, rows: [] } };
-  expect(checkDraft(draft, 250000, 1000).errors['customer.name']).toMatch(/who has to pay/);
-  draft.customer = { ...draft.customer, name: 'Asha' };
+test('every bill needs the name and mobile number of the customer', () => {
+  const draft = add(createDraft(), silk);
+  const { errors, isValid } = checkDraft({ ...draft, follow_up: { date: '', note: '' } }, 250000, 1000);
+  expect(isValid).toBe(false);
+  expect(Object.keys(errors).sort()).toEqual(['customer.name', 'customer.phone', 'follow_up.date']);
+  expect(checkDraft({ ...draft, customer: { ...draft.customer, name: 'Asha', phone: '12345' } }, 250000, 1000).errors['customer.phone']).toMatch(/10-digit/);
+  expect(checkDraft({ ...draft, customer }, 250000, 1000).isValid).toBe(true);
+});
+
+test('a pending sale is less than the total', () => {
+  const draft = { ...add(newDraft(), silk), payment: { status: PENDING, rows: [] } };
   expect(checkDraft(draft, 250000, 1000)).toMatchObject({ isValid: true, values: { payments: [] } });
   draft.payment.rows = [{ ...createPaymentRow(), amount: 250000 }];
   expect(checkDraft(draft, 250000, 1000).errors.payments).toMatch(/full amount/);
@@ -208,13 +218,4 @@ test('a new price needs stickers for all pieces in stock', () => {
 
 test('known server problems keep their own message', () => {
   expect(getErrorMessage({ response: { status: 503, data: { code: 'RECEIPT_NOT_SET_UP', message: 'Not set up' } } })).toBe('Not set up');
-});
-
-test('a follow-up on a bill needs the mobile number and a date', () => {
-  const draft = { ...add(createDraft(), silk), follow_up: { date: '', note: '' } };
-  expect(Object.keys(checkDraft(draft, 250000, 1000).errors)).toContain('follow_up.date');
-  draft.follow_up = { date: '2099-01-01', note: 'Call' };
-  expect(checkDraft(draft, 250000, 1000).errors['customer.phone']).toMatch(/mobile number/);
-  draft.customer = { ...draft.customer, phone: '9876543210' };
-  expect(checkDraft(draft, 250000, 1000)).toMatchObject({ isValid: true, values: { follow_up: { note: 'Call' } } });
 });

@@ -109,4 +109,4 @@ Cloudflare serves the website and `cloudflare/worker.js` sends `/api` to the bac
 ## 10. Logo and colours
 
 The logo is `public/istwa-logo.svg` and the browser icon is `public/icon.svg`. The maroon and gold colours are at the top
-of `src/styles/index.css`. A logo chosen in Settings is used on bills instead.
+of `src/styles/index.css`. Bills always use `public/istwa-invoice-logo.svg` and `istwa-receipt-logo.svg`; the PDF uses `src/assets/logo.png` of the server.

@@ -14,12 +14,11 @@ export function toPayments(payment, total) {
   return payment.rows.map((row, index) => toPayment(index === 0 ? { ...row, amount: firstAmount(payment, total) } : row));
 }
 
-export function checkPayment({ payment, customer }, total) {
+export function checkPayment({ payment }, total) {
   if (payment.status !== PENDING) {
     return firstAmount(payment, total) < 0 ? { payments: `The payments are more than the total of ${formatRupees(total)}` } : {};
   }
   return {
-    ...(!customer.name.trim() && { 'customer.name': 'Enter the name, to know who has to pay' }),
     ...(sumPayments(payment.rows.map((row) => ({ amount: amountOf(row) }))) >= total && total > 0
       && { payments: 'This is the full amount. Choose "Paid" above.' }),
   };

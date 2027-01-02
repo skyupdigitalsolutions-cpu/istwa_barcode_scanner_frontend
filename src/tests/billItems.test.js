@@ -1,6 +1,6 @@
 import { invoiceTotalRows, lineTitle } from '#shared';
 import { expect, test } from 'vitest';
-import { createDraft, draftReducer } from '../hooks/invoiceDraft.js';
+import { createDraft, draftReducer, EMPTY_CUSTOMER } from '../hooks/invoiceDraft.js';
 import { completeBarcode } from '../utils/completeBarcode.js';
 import { checkDraft } from '../utils/invoiceDraftRules.js';
 import { formatShortDate } from '../utils/formatDate.js';
@@ -20,7 +20,7 @@ test('"Saree -" stands before the name once', () => {
 
 test('items typed by hand are sent without a barcode', () => {
   const values = { name: 'Fall', price: 10000, hsn: '', is_saree: false, qty: 2 };
-  let draft = draftReducer(createDraft(), { type: 'add-manual', values });
+  let draft = draftReducer({ ...createDraft(), customer: { ...EMPTY_CUSTOMER, name: 'Sita', phone: '9000000099' } }, { type: 'add-manual', values });
   draft = draftReducer(draft, { type: 'add-manual', values });
   const { values: request, isValid } = checkDraft(draft, 40000, 1000);
   expect(isValid).toBe(true);

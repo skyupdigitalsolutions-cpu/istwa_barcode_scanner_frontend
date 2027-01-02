@@ -3,7 +3,7 @@ import { amountInWords, billName, closingLines, documentTitle, isWithGst, format
 import { useSettings } from '../../hooks/useSettings.js';
 import { formatShortDate } from '../../utils/formatDate.js';
 import { InvoiceItemsTable } from './InvoiceItemsTable.jsx';
-import { CancelledNote, PaymentNote, ShopLogo } from './InvoiceParts.jsx';
+import { CancelledNote, PaymentNote } from './InvoiceParts.jsx';
 
 const LINE = 'print-colour h-0.5 bg-invoice-maroon';
 const BAND = 'print-colour bg-invoice-maroon font-bold text-white';
@@ -13,7 +13,7 @@ function Header({ invoice }) {
   return (
     <>
       <header className="flex items-start justify-between gap-6 pb-3">
-        <ShopLogo shop={shop} artwork="/istwa-invoice-logo.svg" className="h-28" />
+        <img src="/istwa-invoice-logo.svg" alt="ISTWA" className="h-28" />
         <div className="max-w-64 text-right text-invoice-maroon">
           <p className="text-invoice-title font-bold uppercase">{documentTitle(invoice)}</p>
           <p className="whitespace-pre-line">{shop.address}</p>
@@ -73,10 +73,10 @@ function Totals({ invoice, isInterState }) {
 }
 
 // Very light, so every number stays easy to read. On paper it is repeated on every page.
-function Watermark({ shop }) {
+function Watermark() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-8 print:fixed">
-      <ShopLogo shop={shop} artwork="/istwa-mark.svg" className="h-96 max-w-none" />
+      <img src="/istwa-mark.svg" alt="" className="h-96 max-w-none" />
     </div>
   );
 }
@@ -112,7 +112,7 @@ export function InvoicePrintA4({ invoice }) {
   const contact = { phone: current?.phone ?? invoice.shop.phone, website: current?.website ?? invoice.shop.website, email: current?.email ?? invoice.shop.email };
   return (
     <article className="page-invoice-a4 relative flex flex-col bg-white px-0.5 font-invoice text-invoice-body text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
-      <Watermark shop={invoice.shop} />
+      <Watermark />
       <CancelledNote invoice={invoice} />
       <Header invoice={invoice} />
       <div className="flex justify-between gap-6 px-1 pt-2 pb-6">
