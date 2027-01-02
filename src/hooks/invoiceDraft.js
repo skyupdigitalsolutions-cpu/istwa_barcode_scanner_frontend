@@ -9,9 +9,10 @@ export const createPaymentRow = () => ({ method: 'cash', amount: undefined, date
 
 // gst_bp is one rate for the whole bill, null until someone chooses it.
 // gst_added is set only for a bill that is being corrected: it keeps its way of adding GST.
+// send_whatsapp is null until someone ticks or unticks it. Until then the choice in Settings is used.
 // round_off is null until someone changes it for this bill. Until then the choice in Settings is used.
 export const createDraft = () => ({
-  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, send_whatsapp: false, last: null, replaces: null,
+  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, send_whatsapp: null, last: null, replaces: null,
   with_gst: true, gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
 });
 

@@ -55,7 +55,7 @@ function InvoiceView({ invoice, settings }) {
       </PageHeader>
       <SentMessages messages={invoice.messages} />
       <SignatureHint invoice={invoice} settings={settings} />
-      <PaymentsCard invoice={invoice} />
+      <PaymentsCard invoice={invoice} settings={settings} />
       <Card className="print:rounded-none print:border-0 print:p-0">
         <InvoiceDocument invoice={invoice} paper={paper} />
       </Card>

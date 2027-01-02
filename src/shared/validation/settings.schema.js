@@ -47,6 +47,8 @@ export const settingsSchema = z
     // GST on top of the price, or already inside it.
     gst_added: z.boolean().default(true),
     round_off: z.boolean().default(true),
+    // Paid invoices go to the customer's WhatsApp without asking.
+    whatsapp_auto: z.boolean().default(true),
     low_stock_limit: optional(z.number('Enter a whole number').int('Enter a whole number').min(0, 'Enter 0 or more').max(1000, 'Enter 1000 or less')),
     margin_rules: marginRules.default([]),
     label_size: z.enum(LABEL_SIZES, 'Choose a label size'),
@@ -62,6 +64,6 @@ export const settingsSchema = z
 export const DEFAULT_SETTINGS = {
   name: '', address: '', phone: '', website: 'www.istwa.in', email: 'Contact@istwa.in', gstin: '', state_code: '',
   invoice_prefix: 'IST', gst_rates: [500, 1800], default_gst_bp: 500, max_discount_bp: 1000,
-  gst_added: true, round_off: true, low_stock_limit: 2, margin_rules: [],
+  gst_added: true, round_off: true, whatsapp_auto: true, low_stock_limit: 2, margin_rules: [],
   label_size: 'md', invoice_paper: 'a4', logo_key: null, signature_key: null,
 };

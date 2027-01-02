@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { IndianRupee } from 'lucide-react';
 import { formatRupees, indianDate, paymentLabel, sumPayments } from '#shared';
+import { useSendInvoice } from '../../hooks/useShareInvoice.js';
 import { formatDate } from '../../utils/formatDate.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 import { AddPaymentDialog } from './AddPaymentDialog.jsx';
 
 // Shown on the screen only.
-export function PaymentsCard({ invoice }) {
+export function PaymentsCard({ invoice, settings }) {
   const [open, setOpen] = useState(false);
+  const { mutate: send } = useSendInvoice({});
+  function onSaved(sale) {
+    setOpen(false);
+    // The last payment makes the invoice, so now it can go to the customer.
+    if (sale.invoice_no && sale.customer.phone && settings.whatsapp_ready && settings.whatsapp_auto) send({ id: sale._id, phone: sale.customer.phone });
+  }
   const { payments = [], status, totals } = invoice;
   const isPending = status === 'pending';
   const balance = totals.total - sumPayments(payments);
@@ -32,7 +39,7 @@ export function PaymentsCard({ invoice }) {
           </li>
         ))}
       </ul>
-      {open && <AddPaymentDialog invoice={invoice} balance={balance} onClose={() => setOpen(false)} onSaved={() => setOpen(false)} />}
+      {open && <AddPaymentDialog invoice={invoice} balance={balance} onClose={() => setOpen(false)} onSaved={onSaved} />}
     </Card>
   );
 }

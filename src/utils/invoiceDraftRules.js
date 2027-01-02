@@ -17,8 +17,11 @@ export function previewInvoice(draft, shopState) {
   return { ...calculateInvoice(lines, isInterState, { roundOff: draft.round_off ?? true, gstAdded: draft.gst_added ?? false }), isInterState };
 }
 
-// Only a paid bill has an invoice to send.
-export const willSend = (draft) => draft.send_whatsapp && draft.payment.status !== PENDING;
+// Only a paid bill has an invoice to send. Automatic sending leaves out customers without a mobile number.
+export const isSendChosen = (draft, settings) => draft.send_whatsapp ?? settings.whatsapp_auto;
+export const needsPhoneToSend = (draft) => draft.send_whatsapp === true && draft.payment.status !== PENDING;
+export const willSend = (draft, settings) => settings.whatsapp_ready && isSendChosen(draft, settings)
+  && draft.payment.status !== PENDING && Boolean(draft.customer.phone.trim());
 
 export const toRequest = (draft, total) => ({
   request_id: draft.request_id,
@@ -39,7 +42,7 @@ export function checkDraft(draft, total, maxDiscount) {
   const errors = { ...checkPayment(draft, total) };
   // Shown together with a missing date, not only after it.
   if (draft.follow_up && !draft.customer.phone.trim()) errors['customer.phone'] = 'A follow-up needs the mobile number';
-  if (willSend(draft) && !draft.customer.phone.trim()) errors['customer.phone'] = 'WhatsApp needs the mobile number';
+  if (needsPhoneToSend(draft) && !draft.customer.phone.trim()) errors['customer.phone'] = 'WhatsApp needs the mobile number';
   result.error?.issues.forEach((issue) => { errors[issue.path.join('.')] ??= issue.message; });
   draft.items.forEach((item, index) => {
     const limit = Math.floor((item.price * item.qty * maxDiscount) / 10000);

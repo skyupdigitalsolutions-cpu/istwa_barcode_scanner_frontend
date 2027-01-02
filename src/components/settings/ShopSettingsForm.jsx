@@ -54,6 +54,7 @@ export function ShopSettingsForm({ settings }) {
             <ControlledField as={WholeNumberInput} name="low_stock_limit" label="Stock alert: pieces left" hint="The bell shows sarees with this many pieces or fewer. Leave empty for no alerts." />
             <CheckboxField name="gst_added" label="Add GST on top of the selling price" />
             <CheckboxField name="round_off" label="Round off bills to a whole rupee" />
+            <CheckboxField name="whatsapp_auto" label="Send paid invoices on WhatsApp automatically" />
           </div>
         </Card>
         <Card title="Margins for the selling price and MRP"><MarginRulesField /></Card>

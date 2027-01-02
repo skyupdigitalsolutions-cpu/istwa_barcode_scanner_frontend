@@ -62,7 +62,7 @@ export function BillEditor({ settings }) {
   const check = checkDraft(bill, totals.total, settings.max_discount_bp);
   const errors = attempt > 0 ? check.errors : {};
   const generate = useGenerateInvoice({ items: draft.items, dispatch,
-    onGenerated: (invoice) => navigate(`/invoices/${invoice._id}`, { state: { print: Boolean(invoice.invoice_no), whatsapp: Boolean(invoice.invoice_no) && settings.whatsapp_ready && willSend(draft) } }) });
+    onGenerated: (invoice) => navigate(`/invoices/${invoice._id}`, { state: { print: Boolean(invoice.invoice_no), whatsapp: Boolean(invoice.invoice_no) && willSend(draft, settings) } }) });
 
   function scanWithReader(code) {
     if (generate.isPending) return toast.warning('The bill is being saved. Scan the sticker again after that.');
@@ -114,7 +114,7 @@ export function BillEditor({ settings }) {
         <InvoiceLines draft={bill} lines={lines} errors={errors} dispatch={dispatch} onEdit={setManual} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 md:col-span-2">
-        <CustomerFields key={draft.request_id} draft={draft} total={totals.total} shopState={settings.state_code} canSend={settings.whatsapp_ready && !isPending} errors={errors}
+        <CustomerFields key={draft.request_id} draft={draft} total={totals.total} settings={settings} errors={errors}
           onChange={(values) => dispatch({ type: 'details', values })} />
         {draft.with_gst && draft.customer.gstin && withoutHsn.length > 0 && (
           <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
