@@ -8,7 +8,6 @@ import { InvoiceDocument } from '../components/invoices/InvoiceDocument.jsx';
 import { InvoiceHistory } from '../components/invoices/InvoiceHistory.jsx';
 import { SentMessages } from '../components/invoices/SentMessages.jsx';
 import { ShareInvoice } from '../components/invoices/ShareInvoice.jsx';
-import { SignatureHint } from '../components/invoices/SignatureHint.jsx';
 import { PaymentsCard } from '../components/invoices/PaymentsCard.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { ButtonLink } from '../components/ui/ButtonLink.jsx';
@@ -54,7 +53,6 @@ function InvoiceView({ invoice, settings }) {
         <InvoiceActions invoice={invoice} />
       </PageHeader>
       <SentMessages messages={invoice.messages} />
-      <SignatureHint invoice={invoice} settings={settings} />
       <PaymentsCard invoice={invoice} settings={settings} />
       <Card className="print:rounded-none print:border-0 print:p-0">
         <InvoiceDocument invoice={invoice} paper={paper} />

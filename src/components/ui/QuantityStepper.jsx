@@ -3,8 +3,9 @@ import { Minus, Plus } from 'lucide-react';
 import { IconButton } from './IconButton.jsx';
 import { Input } from './Input.jsx';
 
-export function QuantityStepper({ value, onChange, min = 1, max = 999, label, invalid = false }) {
+export function QuantityStepper({ value, onChange, min = 1, max: highest = 999, label, invalid = false }) {
   const [draft, setDraft] = useState(null);
+  const max = Math.min(highest, 999);
   const limit = (number) => Math.min(max, Math.max(min, Math.trunc(number) || min));
 
   return (

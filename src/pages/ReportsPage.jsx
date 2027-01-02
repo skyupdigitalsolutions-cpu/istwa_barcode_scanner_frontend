@@ -47,7 +47,7 @@ function Report({ report }) {
         <StatTile icon={Clock} label="Payment pending now" value={formatRupees(pending.balance)}>
           {pending.bills > 0 ? <Link to="/invoices?show=pending" className="text-brand-600 underline">{pending.bills} {pending.bills === 1 ? 'sale' : 'sales'}</Link> : 'Nothing pending'}
         </StatTile>
-        <StatTile icon={PackagePlus} label="Purchases" value={formatRupees(purchases.amount)}>{pieces(purchases.pieces)}</StatTile>
+        <StatTile icon={PackagePlus} label="Purchases" value={formatRupees(purchases.amount)}>{pieces(purchases.pieces)}{purchases.gst > 0 && `, with ${formatRupees(purchases.gst)} GST`}</StatTile>
         <StatTile icon={Boxes} label="In stock now" value={pieces(stock.pieces)}>
           Bought for {formatRupees(stock.cost)}.{' '}
           {stock.low > 0 && <Link to="/sarees?show=low" className="text-brand-600 underline">{stock.low} low or out of stock</Link>}

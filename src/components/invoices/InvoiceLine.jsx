@@ -18,14 +18,14 @@ export function InvoiceLine({ item, amount, error, isLast, onChange, onEdit, onR
           <p className="text-sm text-muted">{formatRupees(item.price)} each</p>
           {isCounted(item) && (
             <p role={tooMany ? 'alert' : undefined} className={cn('text-sm', tooMany ? 'font-medium text-danger' : 'text-muted')}>
-              {tooMany ? `Only ${item.stock} in stock` : `${item.stock} in stock`}
+              {tooMany ? `Only ${item.stock} in stock` : `${item.stock} in stock${item.qty === item.stock ? ', all in this bill' : ''}`}
             </p>
           )}
         </div>
         <p className="shrink-0 font-semibold">{formatRupees(amount)}</p>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <QuantityStepper label={`Quantity of ${item.name}`} value={item.qty} invalid={tooMany} onChange={(qty) => onChange({ qty })} />
+        <QuantityStepper label={`Quantity of ${item.name}`} value={item.qty} max={Math.max(1, item.stock ?? 999)} invalid={tooMany} onChange={(qty) => onChange({ qty })} />
         <div className="flex items-end gap-1">
           <DiscountField item={item} error={error} onChange={onChange} />
           {item.manual && <IconButton icon={Pencil} label={`Change ${item.name}`} onClick={onEdit} />}

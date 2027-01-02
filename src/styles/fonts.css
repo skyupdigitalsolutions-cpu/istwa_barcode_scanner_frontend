@@ -1,0 +1,3 @@
+/* The font of the invoice, from the brand guidelines. It loads only when an invoice is shown. */
+@font-face { font-family: "Lato"; font-weight: 400; font-display: swap; src: url("../fonts/Lato-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 700; font-display: swap; src: url("../fonts/Lato-Bold.woff2") format("woff2"); }

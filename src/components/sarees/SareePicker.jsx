@@ -7,7 +7,7 @@ import { SearchInput } from '../ui/SearchInput.jsx';
 import { StockCount } from './StockCount.jsx';
 import { SareeSummary } from './SareeSummary.jsx';
 
-function Results({ search, onPick }) {
+function Results({ search, onPick, isBlocked }) {
   const { data, isPending, error } = useSarees({ search, status: 'active', page: 1, limit: 8 });
   if (error) return <p role="alert" className="p-3 text-sm text-danger">{getErrorMessage(error)}</p>;
   if (isPending) return <p className="p-3 text-sm text-muted">Searching…</p>;
@@ -16,8 +16,8 @@ function Results({ search, onPick }) {
     <ul className="divide-y divide-line">
       {data.rows.map((saree) => (
         <li key={saree._id}>
-          <button type="button" onClick={() => onPick(saree)}
-            className="flex w-full items-center justify-between gap-3 p-3 text-left hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600">
+          <button type="button" disabled={isBlocked?.(saree)} onClick={() => onPick(saree)}
+            className="flex w-full items-center justify-between gap-3 p-3 text-left enabled:hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600">
             <SareeSummary saree={saree} />
             <span className="shrink-0 text-right">
               <span className="block font-medium">{formatRupees(saree.price)}</span>
@@ -30,7 +30,8 @@ function Results({ search, onPick }) {
   );
 }
 
-export function SareePicker({ onPick }) {
+// Blocked sarees are shown, but cannot be chosen.
+export function SareePicker({ onPick, isBlocked }) {
   const [text, setText] = useState('');
   const search = useDebouncedValue(text.trim());
   return (
@@ -38,7 +39,7 @@ export function SareePicker({ onPick }) {
       <SearchInput label="Search saree by name or code" value={text} onChange={setText} />
       {search && text && (
         <div className="mt-2 max-h-80 overflow-y-auto rounded-lg border border-line bg-surface">
-          <Results search={search} onPick={(saree) => {
+          <Results search={search} isBlocked={isBlocked} onPick={(saree) => {
             onPick(saree);
             setText('');
           }} />

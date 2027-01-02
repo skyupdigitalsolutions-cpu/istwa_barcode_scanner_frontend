@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getSettings, removeLogo, removeSignature, saveSettings, uploadLogo, uploadSignature } from '../api/settings.api.js';
+import { getSettings, removeLogo, saveSettings, uploadLogo } from '../api/settings.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { showServerErrors } from '../utils/showServerErrors.js';
 
@@ -25,10 +25,9 @@ export function useSaveSettings({ setError }) {
 
 const PICTURES = {
   logo: { name: 'Logo', upload: uploadLogo, remove: removeLogo },
-  signature: { name: 'Signature', upload: uploadSignature, remove: removeSignature },
 };
 
-// Saves the logo or the signature as soon as it is chosen. Without a file, it is removed.
+// Saves the logo as soon as it is chosen. Without a file, it is removed.
 export function useShopPicture(kind) {
   const toast = useToast();
   const queryClient = useQueryClient();

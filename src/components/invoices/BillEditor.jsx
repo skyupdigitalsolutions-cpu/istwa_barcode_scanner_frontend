@@ -9,7 +9,7 @@ import { useInvoiceDraft } from '../../hooks/useInvoiceDraft.js';
 import { usePhoneScanner } from '../../hooks/usePhoneScanner.js';
 import { useScanSaree } from '../../hooks/useScanSaree.js';
 import { playBeep } from '../../utils/playBeep.js';
-import { soldOutMessage } from '../../utils/stock.js';
+import { leftFor, tooManyMessage } from '../../utils/stock.js';
 import { checkDraft, previewInvoice, toPreviewInvoice, willSend } from '../../utils/invoiceDraftRules.js';
 import { SareePicker } from '../sarees/SareePicker.jsx';
 import { CameraScanner } from '../scanner/CameraScanner.jsx';
@@ -39,16 +39,23 @@ export function BillEditor({ settings }) {
   const [preview, setPreview] = useState(null);
   // 'new', or the item that is being changed.
   const [manual, setManual] = useState(null);
+  // Scans are looked up one after another, so each one must see the newest bill.
+  const newest = useRef(draft);
+  useEffect(() => {
+    newest.current = draft;
+  }, [draft]);
+
   function add(saree, qty = 1) {
-    const isInBill = draft.items.some((item) => item.barcode === saree.barcode);
-    if (saree.stock === 0 && !isInBill) throw soldOutMessage(saree);
+    if (qty > leftFor(newest.current, saree)) throw tooManyMessage(newest.current, saree);
     dispatch({ type: 'add', saree, qty });
   }
   function pick(saree, qty) {
     try {
       add(saree, qty);
+      return true;
     } catch (problem) {
       toast.error(problem);
+      return false;
     }
   }
   const scan = useScanSaree((saree) => add(saree));
@@ -73,8 +80,7 @@ export function BillEditor({ settings }) {
     if (generate.isPending) return toast.warning(`${saree.name} was scanned while the bill was being saved. Scan it again.`);
     // The bill has changed, so an open preview would be wrong.
     setPreview(null);
-    playBeep(true);
-    return pick(saree);
+    return playBeep(pick(saree));
   });
 
   useEffect(() => {
@@ -108,7 +114,7 @@ export function BillEditor({ settings }) {
           <ReaderConnection onScan={scanWithReader} onOther={() => toast.error('This is not an ISTWA saree sticker.')} />
         </div>
         {camera && <CameraScanner onScan={scan} onClose={() => setCamera(false)} lastName={lastName} />}
-        <SareePicker onPick={(saree) => pick(saree)} />
+        <SareePicker onPick={(saree) => pick(saree)} isBlocked={(saree) => leftFor(draft, saree) === 0} />
         <div><Button variant="secondary" icon={PencilLine} onClick={() => setManual('new')}>Add item by hand</Button></div>
         <InvoiceLines draft={bill} lines={lines} errors={errors} dispatch={dispatch} onEdit={setManual} />
       </div>
@@ -139,7 +145,7 @@ export function BillEditor({ settings }) {
         {button}
       </div>
       {manual && (
-        <ManualItemDialog item={manual === 'new' ? undefined : manual} gstAdded={bill.gst_added} onSaree={pick} onClose={() => setManual(null)}
+        <ManualItemDialog item={manual === 'new' ? undefined : manual} draft={draft} gstAdded={bill.gst_added} onSaree={pick} onClose={() => setManual(null)}
           onSave={(values) => dispatch(manual === 'new' ? { type: 'add-manual', values } : { type: 'change', barcode: manual.barcode, values })} />
       )}
       {preview && (

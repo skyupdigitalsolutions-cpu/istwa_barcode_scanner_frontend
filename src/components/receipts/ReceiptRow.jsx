@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link2, Trash2, Unlink2 } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { formatRupees, mrpFor, sellingPriceFor } from '#shared';
+import { formatRupees, gstOn, mrpFor, sellingPriceFor } from '#shared';
 import { costOf, guessText } from '../../utils/receiptForm.js';
 import { SareePicker } from '../sarees/SareePicker.jsx';
 import { SareeSummary } from '../sarees/SareeSummary.jsx';
@@ -18,13 +18,15 @@ function sellingText(saree, cost, selling) {
   return saree && saree.price !== selling ? `${formatRupees(selling)} (now ${formatRupees(saree.price)})` : formatRupees(selling);
 }
 
-function RowFacts({ row, cost, margins }) {
+function RowFacts({ row, cost, gstBp, margins }) {
   const { saree } = row;
   const isSame = saree && cost === saree.purchase_price;
   const selling = isSame ? saree.price : sellingPriceFor(cost, margins);
   // A typed MRP stays. One that was worked out follows a new selling price.
   const mrp = saree && (isSame || selling === saree.price || (saree.mrp && !saree.mrp_auto)) ? saree.mrp : mrpFor(cost, selling, margins);
-  const facts = [['Total', Number.isInteger(row.qty * row.price) ? formatRupees(row.qty * row.price) : '–'],
+  const total = row.qty * row.price;
+  const facts = [['Total', Number.isInteger(total) ? formatRupees(total) : '–'],
+    ...(gstBp > 0 && Number.isInteger(total) ? [['GST', formatRupees(gstOn(total, gstBp))]] : []),
     ...(cost === row.price ? [] : [['Purchase price with GST', formatRupees(cost)]]),
     ['Selling price', sellingText(saree, cost, selling)], ...(mrp ? [['MRP', formatRupees(mrp)]] : [])];
   return (
@@ -37,9 +39,9 @@ function RowFacts({ row, cost, margins }) {
 function NewSareeFields({ name, fabricHint }) {
   return (
     <>
-      <div className="col-span-2 lg:col-span-6"><RegisteredField name={`${name}.name`} label="Saree name" required maxLength={100} /></div>
-      <div className="lg:col-span-3"><RegisteredField name={`${name}.region`} label="Region" maxLength={50} placeholder="Gadwal" /></div>
-      <div className="lg:col-span-3"><RegisteredField name={`${name}.fabric`} label="Fabric" required maxLength={50} placeholder="Silk" hint={fabricHint} /></div>
+      <div className="col-span-2 lg:col-span-6"><RegisteredField name={`${name}.name`} label="Saree name" required maxLength={100} placeholder="Add saree name" /></div>
+      <div className="lg:col-span-3"><RegisteredField name={`${name}.region`} label="Region" required maxLength={50} placeholder="Add region" /></div>
+      <div className="lg:col-span-3"><RegisteredField name={`${name}.fabric`} label="Fabric" required maxLength={50} placeholder="Add fabric" hint={fabricHint} /></div>
       <div className="col-span-2 lg:col-span-4"><RegisteredField name={`${name}.hsn`} label="HSN code" inputMode="numeric" maxLength={8} /></div>
     </>
   );
@@ -50,7 +52,7 @@ export function ReceiptRow({ index, margins, onRemove }) {
   const name = `rows.${index}`;
   const { setValue } = useFormContext();
   const row = useWatch({ name });
-  const [addGst, gstPercent] = useWatch({ name: ['add_gst', 'gst_percent'] });
+  const [addGst, gstBp] = useWatch({ name: ['add_gst', 'gst_bp'] });
   const [choosing, setChoosing] = useState(false);
   const { saree } = row;
   const span = saree ? 'lg:col-span-2' : 'lg:col-span-4';
@@ -71,10 +73,10 @@ export function ReceiptRow({ index, margins, onRemove }) {
         {saree
           ? <div className="col-span-2 lg:col-span-8"><SareeSummary saree={saree} /><p className="mt-1 text-sm text-muted">{saree.barcode}{Number.isInteger(saree.stock) && `, ${saree.stock} in stock`}</p></div>
           : <NewSareeFields name={name} fabricHint={guessText(row)} />}
-        <div className={span}><ControlledField as={WholeNumberInput} name={`${name}.qty`} label="Pieces" required /></div>
-        <div className={span}><ControlledField as={MoneyInput} name={`${name}.price`} label="Price (each)" required /></div>
+        <div className={span}><ControlledField as={WholeNumberInput} name={`${name}.qty`} label="Pieces" required placeholder="Add pieces" /></div>
+        <div className={span}><ControlledField as={MoneyInput} name={`${name}.price`} label="Price (each)" required placeholder="Add price" /></div>
       </div>
-      <RowFacts row={row} cost={costOf(row.price, { add_gst: addGst, gst_percent: gstPercent })} margins={margins} />
+      <RowFacts row={row} gstBp={gstBp} cost={costOf(row.price, { add_gst: addGst, gst_bp: gstBp })} margins={margins} />
       {choosing && (
         <Modal title="Which saree is it?" onClose={() => setChoosing(false)}>
           <p className="mb-3 text-muted">The pieces of &quot;{row.name || `row ${index + 1}`}&quot; are added to the saree you choose.</p>

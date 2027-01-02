@@ -26,7 +26,7 @@ export function StaffDialog({ user, onClose }) {
         <form noValidate className="flex flex-col gap-4" onSubmit={form.handleSubmit((values) => save.mutate({ id: user?._id, values }))}>
           <RegisteredField name="name" label="Name" required maxLength={100} />
           <RegisteredField name="login" label="Email or mobile number" required maxLength={100} />
-          <RegisteredField name="phone" label="WhatsApp number" inputMode="tel" maxLength={10} hint="Gets the code for a forgotten password. Empty: the mobile number used as login gets it." />
+          <RegisteredField name="phone" label="Mobile number (WhatsApp)" inputMode="tel" maxLength={10} hint="Gets the code for a forgotten password. Empty: the mobile number used as login gets it." />
           <RegisteredField as={PasswordInput} name="password" autoComplete="new-password" required={isNew}
             label={isNew ? 'Password (at least 10 characters)' : 'New password (leave empty to keep)'} />
           <RegisteredField as={Select} name="role" label="Role" required options={roles} />

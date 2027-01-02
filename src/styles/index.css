@@ -1,7 +1,12 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
   --font-sans: system-ui, sans-serif;
+  --font-invoice: "Lato", system-ui, sans-serif;
+
+  /* Colour of the invoice, from the typography specification Rev 00. */
+  --color-invoice-maroon: #7a1f2b;
 
   /* Maroon and gold of the ISTWA logo. */
   --color-brand-50: #fbf3f2;
@@ -67,6 +72,18 @@
   --text-label-title--line-height: 16pt;
   --text-label-code: 9pt;
   --text-label-code--line-height: 11pt;
+
+  /* Sizes of the A4 invoice, from the same specification. */
+  --text-invoice-title: 15pt;
+  --text-invoice-title--line-height: 19pt;
+  --text-invoice-total: 12pt;
+  --text-invoice-total--line-height: 16pt;
+  --text-invoice-label: 11pt;
+  --text-invoice-label--line-height: 15pt;
+  --text-invoice-gstin: 10.5pt;
+  --text-invoice-gstin--line-height: 15pt;
+  --text-invoice-body: 10pt;
+  --text-invoice-body--line-height: 14pt;
 
   --animate-found: found 900ms ease-out;
   @keyframes found {

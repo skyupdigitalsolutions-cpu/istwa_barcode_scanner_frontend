@@ -9,10 +9,11 @@ async function areAllLoaded() {
   return results.every((result) => result.status === 'fulfilled');
 }
 
-// Waits for barcodes and logos, so that they are never missing on paper.
+// Waits for fonts, barcodes and logos, so that they are never missing on paper.
 // A missing logo is replaced by the ISTWA logo, which takes a moment, so it looks a few times.
 // The title becomes the suggested file name when saving as PDF.
 export async function printPage(title) {
+  await document.fonts.ready;
   let isReady = await areAllLoaded();
   for (let tries = 1; !isReady && tries < TRIES; tries += 1) {
     await new Promise((resolve) => { setTimeout(resolve, WAIT); });

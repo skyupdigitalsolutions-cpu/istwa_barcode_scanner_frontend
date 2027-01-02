@@ -1,5 +1,6 @@
 import { billName, indianDate, indianToday, isWithGst, NOT_RECORDED, withDashes } from '#shared';
 import { createId } from '../utils/createId.js';
+import { stockFor } from '../utils/stock.js';
 
 export const EMPTY_CUSTOMER = { name: '', phone: '', gstin: '', address: '', state_code: '' };
 
@@ -10,9 +11,10 @@ export const createPaymentRow = () => ({ method: 'cash', amount: undefined, date
 // gst_bp is one rate for the whole bill, null until someone chooses it.
 // gst_added is set only for a bill that is being corrected: it keeps its way of adding GST.
 // send_whatsapp is null until someone ticks or unticks it. Until then the choice in Settings is used.
+// returned has the pieces that a corrected bill gives back to the stock, by barcode.
 // round_off is null until someone changes it for this bill. Until then the choice in Settings is used.
 export const createDraft = () => ({
-  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, send_whatsapp: null, last: null, replaces: null,
+  request_id: createId(), items: [], customer: EMPTY_CUSTOMER, delivery_state_code: '', follow_up: null, send_whatsapp: null, last: null, replaces: null, returned: null,
   gst_bp: null, gst_added: null, round_off: null, payment: { status: PAID, rows: [createPaymentRow()] },
 });
 
@@ -22,11 +24,11 @@ function oldPayments({ status, payments = [] }) {
   return { status: status === 'pending' ? PENDING : PAID, rows: rows.length > 0 || status === 'pending' ? rows : [createPaymentRow()] };
 }
 
-const toItem = (saree) => ({ barcode: saree.barcode, name: saree.name, price: saree.price,
-  gst_bp: saree.gst_bp, hsn: saree.hsn, photo_key: saree.photo_key, stock: saree.stock });
+const toItem = (saree, returned) => ({ barcode: saree.barcode, name: saree.name, price: saree.price,
+  gst_bp: saree.gst_bp, hsn: saree.hsn, photo_key: saree.photo_key, stock: stockFor(returned, saree) });
 
-// Items of a bill that is being corrected keep their old price. The server checks their stock.
-const update = (item, saree) => (item.fixed ? item : { ...item, ...toItem(saree) });
+// Items of a bill that is being corrected keep their old price.
+const update = (item, saree, returned) => ({ ...item, ...(item.fixed ? { stock: stockFor(returned, saree) } : toItem(saree, returned)) });
 
 // An item typed by hand has no barcode, so it gets a key of its own in the draft.
 const manualKey = () => `manual-${createId()}`;
@@ -34,6 +36,7 @@ const manualKey = () => `manual-${createId()}`;
 export const invoiceToDraft = (invoice) => ({
   ...createDraft(),
   replaces: { id: invoice._id, no: billName(invoice) },
+  returned: Object.fromEntries(invoice.lines.filter((line) => !line.manual).map((line) => [withDashes(line.barcode), line.stock_counted ? line.qty : null])),
   round_off: invoice.rounded ?? true,
   gst_added: invoice.gst_added ?? false,
   payment: oldPayments(invoice),
@@ -50,8 +53,8 @@ function addSaree(draft, saree, qty = 1) {
   const found = draft.items.find((item) => item.barcode === saree.barcode);
   const items = found
     ? draft.items.map((item) => (item === found
-      ? { ...update(item, saree), qty: Math.min(item.qty + qty, 999) } : item))
-    : [...draft.items, { ...toItem(saree), qty, discount: 0, discount_type: 'amount' }];
+      ? { ...update(item, saree, draft.returned), qty: Math.min(item.qty + qty, 999) } : item))
+    : [...draft.items, { ...toItem(saree, draft.returned), qty, discount: 0, discount_type: 'amount' }];
   return { ...draft, items, last: { barcode: saree.barcode, at: createId() } };
 }
 
@@ -69,7 +72,7 @@ export function draftReducer(draft, action) {
     case 'remove': return { ...draft, items: draft.items.filter((item) => item.barcode !== action.barcode) };
     case 'refresh': return { ...draft, items: draft.items.map((item) => {
       const saree = action.sarees.find((s) => s.barcode === item.barcode);
-      return saree ? update(item, saree) : item;
+      return saree ? update(item, saree, draft.returned) : item;
     }) };
     case 'details': return { ...draft, ...action.values };
     case 'new-request': return { ...draft, request_id: createId() };

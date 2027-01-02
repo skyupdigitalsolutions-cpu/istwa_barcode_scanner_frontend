@@ -33,7 +33,7 @@ export function PurchaseDialog({ onClose }) {
           {form.formState.errors.code && !saree && <p role="alert" className="text-sm text-danger">Choose a saree</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <RegisteredField name="date" label="Purchase date" required type="date" max={indianToday()} />
-            <ControlledField as={WholeNumberInput} name="qty" label="Pieces" required />
+            <ControlledField as={WholeNumberInput} name="qty" label="Pieces" required placeholder="Add pieces, e.g. 10" />
             <ControlledField as={MoneyInput} name="price" label="Purchase price (each)" />
             <RegisteredField name="supplier" label="Supplier" maxLength={100} />
             <RegisteredField name="invoice_no" label="Purchase invoice no." maxLength={50} />

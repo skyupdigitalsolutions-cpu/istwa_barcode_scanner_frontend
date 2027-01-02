@@ -17,7 +17,7 @@ const toNumber = { setValueAs: (value) => (value === '' ? undefined : Number(val
 // The barcode of a saved saree never changes, because its stickers are already printed.
 function FabricField({ isNew }) {
   const code = fabricCode(useWatch({ name: 'fabric' }));
-  return <RegisteredField name="fabric" label="Fabric" required maxLength={50} placeholder="Silk"
+  return <RegisteredField name="fabric" label="Fabric" required maxLength={50} placeholder="Add fabric, e.g. Silk"
     hint={isNew ? `Barcode will start with ${BARCODE_PREFIX}-${code ?? 'SIL'}` : undefined} />;
 }
 
@@ -31,7 +31,7 @@ function PriceFields({ saree, rules, gstAdded }) {
   const mrp = isUnchanged && saree.mrp_auto && saree.mrp ? saree.mrp : mrpFor(cost, selling, rules);
   return (
     <>
-      <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price" required={!saree || saree.purchase_price !== null} />
+      <ControlledField as={MoneyInput} name="purchase_price" label="Purchase price" placeholder="Add purchase price" required={!saree || saree.purchase_price !== null} />
       <FormField label={`Selling price (${gstAdded ? 'without' : 'with'} GST)`} hint={hint}>
         {(field) => <MoneyInput {...field} value={selling ?? undefined} disabled onChange={() => {}} />}
       </FormField>
@@ -60,14 +60,14 @@ export function SareeForm({ saree, marginRules, gstAdded, onSaved }) {
         <Card className="lg:col-span-2">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
-              <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Kanchipuram Silk" />
+              <RegisteredField name="name" label="Saree name" required maxLength={100} placeholder="Add saree name, e.g. Kanchipuram Silk" />
             </div>
             <PriceFields saree={saree} rules={marginRules} gstAdded={gstAdded} />
             <RegisteredField name="hsn" label="HSN code" inputMode="numeric" maxLength={8} />
             <FabricField isNew={!saree} />
-            <RegisteredField name="region" label="Region" maxLength={50} placeholder="Gadwal" hint="Printed on the sticker, above the saree name" />
+            <RegisteredField name="region" label="Region" required maxLength={50} placeholder="Add region, e.g. Gadwal" hint="Printed on the sticker, above the saree name" />
             <RegisteredField name="colour" label="Colour" maxLength={50} />
-            {!saree && <RegisteredField name="stock" label="Stock (pieces)" required rules={toNumber} inputMode="numeric" maxLength={6} />}
+            {!saree && <RegisteredField name="stock" label="Stock (pieces)" required placeholder="Add pieces, e.g. 10" rules={toNumber} inputMode="numeric" maxLength={6} />}
             <RegisteredField name="sku" label="Design code" maxLength={30} />
           </div>
         </Card>

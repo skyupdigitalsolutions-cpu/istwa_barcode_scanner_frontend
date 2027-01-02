@@ -16,13 +16,15 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 import { usePurchases, useRemovePurchase } from '../hooks/usePurchases.js';
 import { formatDate } from '../utils/formatDate.js';
+import { formatPercent } from '../utils/numbers.js';
 
 const columns = [
   { header: 'Saree', render: (row) => <><p className="font-medium break-words">{row.name}</p><p className="text-sm text-muted">{row.barcode}</p></> },
   { header: 'Date', render: (row) => formatDate(row.date) },
   { header: 'Pieces', render: (row) => row.qty },
   { header: 'Price', render: (row) => (row.price === undefined ? '–' : formatRupees(row.price)) },
-  { header: 'Total', render: (row) => (row.price === undefined ? '–' : formatRupees(row.price * row.qty)) },
+  { header: 'GST', render: (row) => (row.gst ? <>{formatRupees(row.gst)}<span className="block text-sm text-muted">{formatPercent(row.gst_bp)}</span></> : '–') },
+  { header: 'Total', render: (row) => (row.price === undefined ? '–' : formatRupees(row.price * row.qty + (row.gst ?? 0))) },
   { header: 'Supplier', render: (row) => <>{row.supplier ?? '–'}{row.invoice_no && <span className="block text-sm text-muted">{row.invoice_no}</span>}</> },
 ];
 

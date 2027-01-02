@@ -6,7 +6,7 @@ const COLUMNS = {
   region: 'region', fabric: 'fabric', colour: 'colour', color: 'colour', designcode: 'sku', sku: 'sku',
   stickers: 'stickers', stock: 'stock', stockpieces: 'stock', pieces: 'stock',
 };
-const REQUIRED = { name: 'Saree name', purchase_price: 'Purchase price', fabric: 'Fabric', stock: 'Stock' };
+const REQUIRED = { name: 'Saree name', purchase_price: 'Purchase price', fabric: 'Fabric', region: 'Region', stock: 'Stock' };
 
 function toSaree(cells) {
   return {

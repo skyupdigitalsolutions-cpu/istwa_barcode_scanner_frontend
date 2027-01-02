@@ -6,7 +6,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE = 5 * 1024 * 1024;
 const MESSAGE = 'Use a JPG, PNG or WebP photo under 5 MB';
 
-// 'whole' shows a wide picture, such as a signature, without cutting it.
+// 'whole' shows a wide picture, such as a logo, without cutting it.
 export function PhotoUpload({ label, hint, whole = false, file, currentUrl, error, onSelect, onError }) {
   const id = useId();
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);

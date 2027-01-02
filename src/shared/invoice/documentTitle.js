@@ -6,3 +6,7 @@ export function documentTitle(invoice) {
   if (!invoice.invoice_no) return 'Sale: payment pending';
   return isWithGst(invoice) ? 'Tax Invoice' : 'Invoice';
 }
+
+// The two lines at the end of every bill, in place of a signature.
+export const closingLines = (invoice) => [`Thank you for shopping with ${invoice.shop.name}!`,
+  `This is a computer-generated ${invoice.invoice_no ? 'invoice' : 'bill'} and does not require a physical signature.`];

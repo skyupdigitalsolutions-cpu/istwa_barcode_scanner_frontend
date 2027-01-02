@@ -1,5 +1,4 @@
-import { documentTitle, isWithGst } from '#shared';
-import { amountInWords } from '../../utils/amountInWords.js';
+import { amountInWords, closingLines, documentTitle, isWithGst } from '#shared';
 import { InvoiceTotals } from './InvoiceTotals.jsx';
 import { ReceiptItemsTable } from './ReceiptItemsTable.jsx';
 import { BillNumber, CancelledNote, CustomerDetails, PaymentNote, ShopDetails } from './InvoiceParts.jsx';
@@ -7,7 +6,7 @@ import { BillNumber, CancelledNote, CustomerDetails, PaymentNote, ShopDetails } 
 export function InvoicePrintReceipt({ invoice }) {
   const isInterState = invoice.supply_state_code !== invoice.shop.state_code;
   return (
-    <article className="page-invoice-receipt mx-auto w-full max-w-sm bg-white text-sm text-black print:mx-0 print:w-receipt print:box-decoration-clone print:p-receipt-margin print:text-xs">
+    <article className="page-invoice-receipt mx-auto w-full max-w-sm bg-white font-invoice text-sm text-black print:mx-0 print:w-receipt print:box-decoration-clone print:p-receipt-margin print:text-xs">
       <CancelledNote invoice={invoice} />
       <h2 className="mb-2 text-center text-base font-bold">{documentTitle(invoice)}</h2>
       <ShopDetails shop={invoice.shop} />
@@ -21,7 +20,7 @@ export function InvoicePrintReceipt({ invoice }) {
         <p className="mt-2">{amountInWords(invoice.totals.total)}</p>
         {isWithGst(invoice) && <p className="mt-1">{!invoice.gst_added && 'Prices include GST. '}Tax payable on reverse charge: No</p>}
         <PaymentNote invoice={invoice} />
-        <p className="mt-8 text-right">Authorised signature</p>
+        <div className="mt-4 text-center">{closingLines(invoice).map((line, index) => <p key={line} className={index === 0 ? 'font-bold' : undefined}>{line}</p>)}</div>
       </div>
     </article>
   );

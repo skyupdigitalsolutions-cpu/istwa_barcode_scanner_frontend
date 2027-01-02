@@ -1,13 +1,12 @@
 import { expect, test } from 'vitest';
-import { calculateInvoice, isValidGstin, receiveSchema } from '#shared';
+import { amountInWords, calculateInvoice, isValidGstin, receiveSchema } from '#shared';
 import { createDraft, createPaymentRow, draftReducer, invoiceToDraft, PENDING } from '../hooks/invoiceDraft.js';
 import { shortMoney, toChart } from '../utils/salesChart.js';
 import { cn } from '../utils/cn.js';
 import { checkPurchases } from '../utils/checkPurchases.js';
 import { checkImport } from '../utils/checkImport.js';
-import { amountInWords } from '../utils/amountInWords.js';
 import { getErrorMessage } from '../utils/getErrorMessage.js';
-import { checkTotals, toReceiptForm, toReceiveRequest, toSavedSarees } from '../utils/receiptForm.js';
+import { checkTotals, costOf, toReceiptForm, toReceiveRequest, toSavedSarees } from '../utils/receiptForm.js';
 import { checkDraft, previewInvoice } from '../utils/invoiceDraftRules.js';
 import { fromHundredths, toHundredths } from '../utils/numbers.js';
 
@@ -27,6 +26,7 @@ test('amount in Indian words', () => {
   expect(amountInWords(12345600)).toBe('Rupees One Lakh Twenty Three Thousand Four Hundred Fifty Six Only');
   expect(amountInWords(1000000000)).toBe('Rupees One Crore Only');
   expect(amountInWords(0)).toBe('Rupees Zero Only');
+  expect(amountInWords(10050)).toBe('Rupees One Hundred and Fifty Paise Only');
 });
 
 test('GST parts always add up to the total', () => {
@@ -97,13 +97,13 @@ test('import understands Excel values, explains problems and works out the selli
   const margins = [{ from: 0, to: 2000000, type: 'percent', value: 4000 }];
   const rows = checkImport([heads,
     ['Silk', 617, 5007, 5, 28000, 'Silk', 'Red', 'ks-1', 10, 25, 99, 'Gadwal'],
-    ['Cotton', '₹2,499.50', '5208', '5%', null, 'Cotton', null, null, null, 3],
-    ['Percent cell', 1000, '5208', 0.05, null, 'Linen', null, null, null, 0],
+    ['Cotton', '₹2,499.50', '5208', '5%', null, 'Cotton', null, null, null, 3, null, 'Chirala'],
+    ['Percent cell', 1000, '5208', 0.05, null, 'Linen', null, null, null, 0, null, 'Bhagalpur'],
     [null, null, null, null],
     ['', 'abc', '50', 12, null, '12', null, null, null, 1.5],
-    ['Other', 900, '5208', 5, 800, 'Net', '', 'KS-1', 1.5, 1],
-    ['Cotton', '2499.5', '5208', 5, null, 'Cotton', null, null, null, 8],
-    ['No margin', 30000, '5208', 5, null, 'Silk', null, null, null, 1]], margins);
+    ['Other', 900, '5208', 5, 800, 'Net', '', 'KS-1', 1.5, 1, null, 'Surat'],
+    ['Cotton', '2499.5', '5208', 5, null, 'Cotton', null, null, null, 8, null, 'Chirala'],
+    ['No margin', 30000, '5208', 5, null, 'Silk', null, null, null, 1, null, 'Gadwal']], margins);
   expect(rows.slice(0, 3).map((row) => [row.saree.purchase_price, row.selling, row.stickers, row.problems.length]))
     .toEqual([[61700, 86400, 10, 0], [249950, 350000, 1, 0], [100000, 140000, 1, 0]]);
   expect(rows[0].saree).toMatchObject({ hsn: '5007', region: 'Gadwal' });
@@ -112,11 +112,11 @@ test('import understands Excel values, explains problems and works out the selli
   expect(rows[0].saree).not.toHaveProperty('gst_bp');
   expect(rows[3].number).toBe(6);
   expect(rows[3].problems).toEqual(['Saree name is required', 'HSN must be 4, 6 or 8 digits',
-    'Fabric needs at least 3 English letters, for the barcode', 'Enter the purchase price', 'Enter the stock as a whole number']);
+    'Fabric needs at least 3 English letters, for the barcode', 'Region is required', 'Enter the purchase price', 'Enter the stock as a whole number']);
   expect(rows[4].problems).toEqual(['MRP is below the selling price of ₹1,260.00', 'Stickers must be a whole number from 0 to 500', 'Same design code as row 2']);
   expect(rows[5].problems).toEqual(['Same saree as row 3']);
   expect(rows[6].problems).toEqual(['No margin is set for ₹30,000.00. Add it in Settings first']);
-  expect(() => checkImport([['Name', 'Purchase price']], [])).toThrow(expect.stringContaining('Fabric, Stock'));
+  expect(() => checkImport([['Name', 'Purchase price']], [])).toThrow(expect.stringContaining('Fabric, Region, Stock'));
 });
 
 test('a bill being corrected keeps its old prices', () => {
@@ -187,13 +187,15 @@ const receipt = { supplier: 'Reena', invoice_no: '26-27/472', date: '2026-12-26'
 
 test('a checked receipt becomes new sarees and stock, with or without GST in the price', () => {
   const form = toReceiptForm(receipt);
+  form.rows[0].region = 'Gadwal';
   const { rows } = receiveSchema.parse(toReceiveRequest(form));
-  expect(rows).toEqual([{ name: 'Maha Pattu', fabric: 'Silk', hsn: '540752', qty: 17, price: 52000 }, { saree_id: 'a'.repeat(24), name: 'Riya', qty: 8, price: 60000 }]);
-  expect(toReceiveRequest({ ...form, add_gst: true }).rows[0].price).toBe(54600);
+  expect(rows).toEqual([{ name: 'Maha Pattu', region: 'Gadwal', fabric: 'Silk', hsn: '540752', qty: 17, price: 52000 }, { saree_id: 'a'.repeat(24), name: 'Riya', qty: 8, price: 60000 }]);
+  expect(toReceiveRequest({ ...form, add_gst: true })).toMatchObject({ gst_bp: 500, add_gst: true, rows: [{ price: 52000 }, {}] });
+  expect([true, false].map((choice) => costOf(52000, { ...form, add_gst: choice }))).toEqual([54600, 52000]);
 });
 
 test('receipt rows are compared with the printed total', () => {
-  expect(checkTotals(receipt.rows, receipt).problems).toEqual([]);
+  expect(checkTotals(receipt.rows, receipt, 500)).toMatchObject({ problems: [], amount: 1364000, gst: 68200 });
   expect(checkTotals(receipt.rows.slice(1), receipt).problems).toHaveLength(2);
   expect(checkTotals([{ qty: undefined, price: undefined }], { total_pieces: null, amount: null })).toMatchObject({ pieces: 0, amount: 0, isChecked: false });
 });

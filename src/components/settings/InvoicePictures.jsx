@@ -3,11 +3,9 @@ import { ShopPicture } from './ShopPicture.jsx';
 
 export function InvoicePictures({ settings }) {
   return (
-    <Card title="Signature and logo on the invoice">
+    <Card title="Logo on the invoice">
       {settings.configured ? (
-        <div className="grid gap-5 md:grid-cols-2">
-          <ShopPicture kind="signature" label="Signature" savedKey={settings.signature_key}
-            hint="Choose a photo of the signature on white paper. It is saved at once, and the paper is removed." />
+        <div className="md:w-1/2">
           <ShopPicture kind="logo" label="Logo" savedKey={settings.logo_key}
             hint="Leave empty to print the ISTWA logo. A chosen photo is saved at once." />
         </div>

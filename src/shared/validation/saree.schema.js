@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { fabricCode } from '../constants/barcodes.js';
-import { hsn, optional, paise, text } from './common.js';
+import { hsn, optional, paise, region, text } from './common.js';
 
 const MAX_STOCK = 100000;
 const stock = z.number('Enter the stock as a whole number').int('Enter the stock as a whole number')
@@ -17,7 +17,7 @@ const createSchema = (extra) => z
     mrp: optional(paise('MRP').min(100, 'MRP must be at least ₹1')),
     hsn: optional(hsn),
     fabric: text('Fabric', 50).refine(fabricCode, 'Fabric needs at least 3 English letters, for the barcode'),
-    region: optional(z.string().trim().max(50, 'Region is too long')),
+    region,
     colour: optional(z.string().trim().max(50, 'Colour is too long')),
     ...extra,
   });

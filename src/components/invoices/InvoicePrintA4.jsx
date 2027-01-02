@@ -1,25 +1,27 @@
 import { Globe, Mail, Phone } from 'lucide-react';
-import { billName, documentTitle, isWithGst, formatRupees, invoiceTotalRows, stateName } from '#shared';
+import { amountInWords, billName, closingLines, documentTitle, isWithGst, formatRupees, invoiceTotalRows, stateName } from '#shared';
 import { useSettings } from '../../hooks/useSettings.js';
 import { formatShortDate } from '../../utils/formatDate.js';
-import { SavedPicture } from '../ui/SavedPicture.jsx';
 import { InvoiceItemsTable } from './InvoiceItemsTable.jsx';
-import { CancelledNote, CustomerDetails, PaymentNote, ShopLogo } from './InvoiceParts.jsx';
+import { CancelledNote, PaymentNote, ShopLogo } from './InvoiceParts.jsx';
 
-const BAND = 'print-colour bg-brand-700 font-bold text-white';
+const LINE = 'print-colour h-0.5 bg-invoice-maroon';
+const BAND = 'print-colour bg-invoice-maroon font-bold text-white';
 
 function Header({ invoice }) {
   const { shop } = invoice;
   return (
     <>
-      <header className="flex items-start justify-between gap-6 pb-2">
-        <ShopLogo shop={shop} wide className="h-20" />
-        <div className="max-w-64 text-right font-semibold text-brand-700">
-          <p className="text-base font-bold uppercase">{documentTitle(invoice)}</p>
+      <header className="flex items-start justify-between gap-6 pb-3">
+        <ShopLogo shop={shop} artwork="/istwa-invoice-logo.svg" className="h-28" />
+        <div className="max-w-64 text-right text-invoice-maroon">
+          <p className="text-invoice-title font-bold uppercase">{documentTitle(invoice)}</p>
           <p className="whitespace-pre-line">{shop.address}</p>
+          <p className="mt-1 text-invoice-gstin font-bold">GST No: {shop.gstin}</p>
+          <p className="text-invoice-gstin font-bold">State Code: {shop.state_code}</p>
         </div>
       </header>
-      <p className={`${BAND} px-1 py-1 text-right`}>GST No: {shop.gstin}</p>
+      <div className={LINE} />
     </>
   );
 }
@@ -33,8 +35,22 @@ function BillFacts({ invoice, isInterState }) {
   ];
   return (
     <dl className="flex flex-col gap-1.5">
-      {facts.map(([name, value]) => <div key={name} className="flex justify-end gap-3"><dt className="font-bold">{name}</dt><dd className="min-w-32 text-right">{value}</dd></div>)}
+      {facts.map(([name, value]) => <div key={name} className="flex justify-end gap-3 text-invoice-label font-bold"><dt>{name}</dt><dd className="min-w-32 text-right">{value}</dd></div>)}
     </dl>
+  );
+}
+
+function Customer({ customer }) {
+  const { name, phone, gstin, address, state_code: state } = customer;
+  const labelled = [['Phone:', phone], ['GST No:', gstin]].filter(([, value]) => value);
+  return (
+    <div>
+      <h3 className="mb-1 text-invoice-label font-bold">BILL TO</h3>
+      <p>{name || (!phone && 'Walk-in customer')}</p>
+      {address && <p className="whitespace-pre-line">{address}</p>}
+      {state && <p>{stateName(state)} ({state})</p>}
+      {labelled.map(([label, value]) => <p key={label}><span className="text-invoice-label font-bold">{label}</span> {value}</p>)}
+    </div>
   );
 }
 
@@ -42,16 +58,16 @@ function Totals({ invoice, isInterState }) {
   const rows = invoiceTotalRows({ lines: invoice.lines, totals: invoice.totals, isInterState, gstAdded: invoice.gst_added, withGst: isWithGst(invoice) });
   return (
     <div className="break-inside-avoid">
-      <div className="grid grid-cols-2 items-center gap-4 py-2">
+      <div className="grid grid-cols-2 items-start gap-4 py-2">
         <div className="px-1">
-          <p className="font-bold text-brand-700">Thank you for shopping with {invoice.shop.name}!</p>
+          <p className="text-invoice-label">{amountInWords(invoice.totals.total)}</p>
           <PaymentNote invoice={invoice} />
         </div>
         <dl className="flex flex-col gap-1.5 px-3 tabular-nums">
-          {rows.map(([label, value]) => <div key={label} className="flex justify-end gap-3"><dt className="font-semibold">{label}</dt><dd className="w-28 text-right">{formatRupees(value)}</dd></div>)}
+          {rows.map(([label, value]) => <div key={label} className="flex justify-end gap-3"><dt className="text-invoice-label font-bold">{label}</dt><dd className="w-28 text-right">{formatRupees(value)}</dd></div>)}
         </dl>
       </div>
-      <p className={`${BAND} flex justify-end gap-3 px-3 py-1.5 tabular-nums`}><span>{invoice.invoice_no ? 'TOTAL INVOICE VALUE' : 'TOTAL'}</span><span className="min-w-28 text-right">{formatRupees(invoice.totals.total)}</span></p>
+      <p className={`${BAND} flex justify-end gap-3 px-3 py-1.5 text-invoice-total tabular-nums`}><span>{invoice.invoice_no ? 'TOTAL INVOICE VALUE' : 'TOTAL'}</span><span className="min-w-28 text-right">{formatRupees(invoice.totals.total)}</span></p>
     </div>
   );
 }
@@ -60,17 +76,17 @@ function Totals({ invoice, isInterState }) {
 function Watermark({ shop }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-8 print:fixed">
-      <ShopLogo shop={shop} className="h-96 max-w-none" />
+      <ShopLogo shop={shop} artwork="/istwa-mark.svg" className="h-96 max-w-none" />
     </div>
   );
 }
 
-function Signature({ shop, current }) {
+function Closing({ invoice }) {
+  const [thanks, note] = closingLines(invoice);
   return (
-    <div className="flex flex-col items-end font-bold">
-      <p>For {shop.name}</p>
-      <SavedPicture keys={[shop.signature_key, current?.signature_key]} alt="Signature" className="my-1 h-16 max-w-48 object-contain" instead={<div className="h-12" />} />
-      <p>Authorized Signatory</p>
+    <div className="break-inside-avoid pt-8 text-center">
+      <p className="text-invoice-label font-bold text-invoice-maroon">{thanks}</p>
+      <p className="mt-1">{note}</p>
     </div>
   );
 }
@@ -79,7 +95,7 @@ function Contact({ shop }) {
   const items = [['Mobile', Phone, shop.phone], ['Email', Mail, shop.email], ['Website', Globe, shop.website]].filter(([, , value]) => value);
   if (items.length === 0) return null;
   return (
-    <ul className={`${BAND} flex flex-wrap justify-around gap-x-4 gap-y-1 px-2 py-2`}>
+    <ul className="flex flex-wrap justify-around gap-x-4 gap-y-1 px-2 pt-2 text-invoice-maroon">
       {items.map(([name, Icon, value]) => (
         <li key={name} className="flex min-w-0 items-center gap-2">
           <Icon aria-label={name} className="size-4 shrink-0" /><span className="min-w-0 wrap-anywhere">{value}</span>
@@ -95,18 +111,18 @@ export function InvoicePrintA4({ invoice }) {
   const { data: current } = useSettings();
   const contact = { phone: current?.phone ?? invoice.shop.phone, website: current?.website ?? invoice.shop.website, email: current?.email ?? invoice.shop.email };
   return (
-    <article className="page-invoice-a4 relative flex flex-col bg-white px-0.5 text-sm text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
+    <article className="page-invoice-a4 relative flex flex-col bg-white px-0.5 font-invoice text-invoice-body text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
       <Watermark shop={invoice.shop} />
       <CancelledNote invoice={invoice} />
       <Header invoice={invoice} />
       <div className="flex justify-between gap-6 px-1 pt-2 pb-6">
-        <div><h3 className="mb-1 font-bold">BILL TO</h3><CustomerDetails customer={invoice.customer} /></div>
+        <Customer customer={invoice.customer} />
         <BillFacts invoice={invoice} isInterState={isInterState} />
       </div>
       <InvoiceItemsTable lines={invoice.lines} />
       <Totals invoice={invoice} isInterState={isInterState} />
-      <div className="mt-3 break-inside-avoid border-t border-line pt-3"><Signature shop={invoice.shop} current={current} /></div>
-      <footer className="mt-auto break-inside-avoid pt-6"><Contact shop={contact} /></footer>
+      <Closing invoice={invoice} />
+      <footer className="mt-auto break-inside-avoid pt-8"><div className={LINE} /><Contact shop={contact} /></footer>
     </article>
   );
 }

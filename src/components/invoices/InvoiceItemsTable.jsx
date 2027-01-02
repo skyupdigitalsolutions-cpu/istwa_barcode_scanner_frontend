@@ -21,9 +21,9 @@ function ItemRow({ line, index, lines }) {
 export function InvoiceItemsTable({ lines }) {
   const rows = [...lines, ...Array.from({ length: Math.max(0, ROWS - lines.length) }, () => null)];
   return (
-    <table className="w-full border-collapse border-b border-line tabular-nums">
+    <table className="w-full border-collapse border-b border-muted tabular-nums">
       <thead>
-        <tr className={`${CELLS} print-colour bg-brand-700 text-white`}>
+        <tr className={`${CELLS} print-colour bg-invoice-maroon text-invoice-label text-white`}>
           <th scope="col" className="w-12 text-center">Sl.</th>
           <th scope="col" className="text-left">Description</th>
           <th scope="col" className="w-24 text-center">HSN Code</th>
@@ -34,7 +34,7 @@ export function InvoiceItemsTable({ lines }) {
       </thead>
       <tbody>
         {rows.map((line, index) => (
-          <tr key={index} className={`${CELLS} print-colour break-inside-avoid align-top even:bg-brand-50`}>
+          <tr key={index} className={`${CELLS} break-inside-avoid align-top`}>
             {line ? <ItemRow line={line} index={index} lines={lines} /> : <td colSpan={6}>&nbsp;</td>}
           </tr>
         ))}

@@ -20,6 +20,7 @@ export const barcode = z.string('Scan or enter a barcode').trim().toUpperCase().
 export const day = z.iso.date({ error: 'Choose a valid date', abort: true });
 export const pastDay = day.refine((value) => value <= indianToday(), 'The date cannot be in the future');
 export const phone = z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number');
+export const region = text('Region', 50);
 export const hsn = z.string('HSN must be 4, 6 or 8 digits').trim().regex(/^(\d{4}|\d{6}|\d{8})$/, 'HSN must be 4, 6 or 8 digits');
 
 const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
