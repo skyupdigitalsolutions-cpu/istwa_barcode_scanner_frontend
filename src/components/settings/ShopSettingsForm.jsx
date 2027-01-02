@@ -39,7 +39,7 @@ export function ShopSettingsForm({ settings }) {
             <RegisteredField name="website" label="Website" inputMode="url" maxLength={100} placeholder="www.istwa.in" />
             <RegisteredField name="email" label="Email" inputMode="email" maxLength={100} />
             <RegisteredField name="gstin" label="GSTIN" required maxLength={15} className="uppercase" />
-            <RegisteredField as={Select} name="state_code" label="State" required options={states} placeholder="Choose a state" />
+            <ControlledField as={Select} name="state_code" label="State" required options={states} placeholder="Choose a state" />
             <RegisteredField as={Textarea} name="address" label="Address" required maxLength={250} />
           </div>
         </Card>
@@ -49,8 +49,8 @@ export function ShopSettingsForm({ settings }) {
             <DefaultGstField />
             <ControlledField as={HundredthsInput} name="max_discount_bp" label="Highest discount (%)" required />
             <RegisteredField name="invoice_prefix" label="Invoice number starts with" required maxLength={4} className="uppercase" hint="Example: IST/2026-27/001" />
-            <RegisteredField as={Select} name="invoice_paper" label="Invoice paper" options={papers} />
-            <RegisteredField as={Select} name="label_size" label="Sticker size" options={LABEL_SIZE_OPTIONS} />
+            <ControlledField as={Select} name="invoice_paper" label="Invoice paper" options={papers} />
+            <ControlledField as={Select} name="label_size" label="Sticker size" options={LABEL_SIZE_OPTIONS} />
             <ControlledField as={WholeNumberInput} name="low_stock_limit" label="Stock alert: pieces left" hint="The bell shows sarees with this many pieces or fewer. Leave empty for no alerts." />
             <CheckboxField name="gst_added" label="Add GST on top of the selling price" />
             <CheckboxField name="round_off" label="Round off bills to a whole rupee" />

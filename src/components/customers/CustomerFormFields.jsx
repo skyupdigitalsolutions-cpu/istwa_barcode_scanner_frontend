@@ -1,5 +1,5 @@
 import { STATES } from '#shared';
-import { RegisteredField } from '../ui/fields.jsx';
+import { ControlledField, RegisteredField } from '../ui/fields.jsx';
 import { Select } from '../ui/Select.jsx';
 import { Textarea } from '../ui/Textarea.jsx';
 
@@ -12,7 +12,7 @@ export function CustomerFormFields({ addressRequired }) {
       <RegisteredField name="phone" label="Mobile number" required inputMode="tel" maxLength={10} />
       <RegisteredField name="gstin" label="GSTIN" maxLength={15} className="uppercase" />
       <RegisteredField as={Textarea} name="address" label="Address" required={addressRequired} maxLength={250} />
-      <RegisteredField as={Select} name="state_code" label="State" required={addressRequired} options={states} placeholder="Choose a state" />
+      <ControlledField as={Select} name="state_code" label="State" required={addressRequired} options={states} placeholder="Choose a state" />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { AMOUNT, formatRupees, mrpFor, PERCENT, sellingPriceFor } from '#shared';
 import { Button } from '../ui/Button.jsx';
-import { ControlledField, RegisteredField } from '../ui/fields.jsx';
+import { ControlledField } from '../ui/fields.jsx';
 import { HundredthsInput } from '../ui/HundredthsInput.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
 import { MoneyInput } from '../ui/MoneyInput.jsx';
@@ -38,9 +38,9 @@ export function MarginRulesField() {
           <div className="grid flex-1 grid-cols-2 gap-3 xl:grid-cols-6">
             <ControlledField as={MoneyInput} name={`margin_rules.${index}.from`} label="Bought from" required />
             <ControlledField as={MoneyInput} name={`margin_rules.${index}.to`} label="Up to" placeholder="No limit" />
-            <RegisteredField as={Select} name={`margin_rules.${index}.type`} label="Margin in" options={TYPES} />
-            <ControlledField as={HundredthsInput} name={`margin_rules.${index}.value`} label="Margin" required />
-            <RegisteredField as={Select} name={`margin_rules.${index}.mrp_type`} label="MRP margin in" options={TYPES} />
+            <ControlledField as={Select} name={`margin_rules.${index}.type`} label="SP margin in" options={TYPES} />
+            <ControlledField as={HundredthsInput} name={`margin_rules.${index}.value`} label="SP margin" required />
+            <ControlledField as={Select} name={`margin_rules.${index}.mrp_type`} label="MRP margin in" options={TYPES} />
             <ControlledField as={HundredthsInput} name={`margin_rules.${index}.mrp_value`} label="MRP margin" />
             <Example index={index} />
           </div>
