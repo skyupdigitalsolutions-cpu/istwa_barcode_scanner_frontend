@@ -43,7 +43,7 @@ export function PaymentNote({ invoice }) {
   const payments = (invoice.payments ?? []).filter((payment) => payment.method !== NOT_RECORDED);
   const balance = invoice.totals.total - sumPayments(payments);
   return (
-    <div className="mt-2">
+    <div>
       {payments.map((payment, index) => <p key={payment.id ?? index}>Paid by {paymentLabel(payment.method)}: {formatRupees(payment.amount)}</p>)}
       {!invoice.invoice_no && balance > 0 && <p className="font-bold">Still to pay: {formatRupees(balance)}</p>}
     </div>

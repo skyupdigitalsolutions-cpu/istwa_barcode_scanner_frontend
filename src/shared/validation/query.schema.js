@@ -19,7 +19,7 @@ export const sareeQuerySchema = z.strictObject({
 
 export const purchaseQuerySchema = z.strictObject({ search, page, limit });
 
-export const customerQuerySchema = z.strictObject({ search, page, limit });
+export const customerQuerySchema = z.strictObject({ search, page, limit, whatsapp: z.enum(['all', 'stopped']).default('all') });
 
 export const trashQuerySchema = z.strictObject({ search, page, limit });
 

@@ -5,6 +5,12 @@ import { leftFor, tooManyMessage } from '../utils/stock.js';
 const silk = { barcode: 'IST-SIL-001', name: 'Silk', price: 250000, hsn: '5007', gst_bp: 500 };
 const add = (draft, saree) => draftReducer(draft, { type: 'add', saree });
 
+test('name and mobile number filled in at the same moment are both kept', () => {
+  const draft = [{ name: 'Asha' }, { phone: '9876543210' }].reduce((now, customer) => draftReducer(now, { type: 'details', values: { customer } }), createDraft());
+  expect(draft.customer).toMatchObject({ name: 'Asha', phone: '9876543210', gstin: '' });
+  expect(draftReducer(draft, { type: 'details', values: { round_off: false } }).customer).toEqual(draft.customer);
+});
+
 test('a bill cannot take more pieces than the stock', () => {
   const saree = { ...silk, stock: 3 };
   let draft = add(createDraft(), saree);

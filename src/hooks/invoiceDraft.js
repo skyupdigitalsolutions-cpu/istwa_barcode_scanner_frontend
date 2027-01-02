@@ -74,7 +74,8 @@ export function draftReducer(draft, action) {
       const saree = action.sarees.find((s) => s.barcode === item.barcode);
       return saree ? update(item, saree, draft.returned) : item;
     }) };
-    case 'details': return { ...draft, ...action.values };
+    // Only the changed fields of the customer are given, so two fields filled in at the same moment (autofill) are both kept.
+    case 'details': return { ...draft, ...action.values, customer: { ...draft.customer, ...action.values.customer } };
     case 'new-request': return { ...draft, request_id: createId() };
     case 'clear': return createDraft();
     default: return draft;

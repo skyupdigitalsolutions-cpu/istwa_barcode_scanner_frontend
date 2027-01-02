@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getCustomer, listCustomers, removeCustomer, saveCustomer } from '../api/customers.api.js';
+import { getCustomer, listCustomers, removeCustomer, saveCustomer, setCustomerWhatsapp } from '../api/customers.api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { showServerErrors } from '../utils/showServerErrors.js';
 
@@ -37,6 +37,20 @@ export function useRemoveCustomer({ onRemoved }) {
       onRemoved();
       toast.success('Customer moved to the recycle bin');
       return Promise.all([['customers', 'list'], ['follow-ups']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    },
+    onError: toast.error,
+  });
+}
+
+export function useCustomerWhatsapp({ onSaved }) {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setCustomerWhatsapp,
+    onSuccess: async ({ stopped }) => {
+      await queryClient.invalidateQueries({ queryKey: ['customers'] });
+      toast.success(stopped ? 'No more invoices on WhatsApp for this customer' : 'WhatsApp messages are allowed again');
+      onSaved();
     },
     onError: toast.error,
   });

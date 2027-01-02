@@ -31,7 +31,7 @@ export function CustomerFields({ draft, total, settings, errors, onChange }) {
     <FormField label={label} error={errors[`customer.${name}`]} required={ALWAYS.includes(name) || (isNeeded && name !== 'gstin')}>
       {(control) => (
         <Control {...control} {...props} value={customer[name]}
-          onChange={(event) => onChange({ customer: { ...customer, [name]: event.target.value } })} />
+          onChange={(event) => onChange({ customer: { [name]: event.target.value } })} />
       )}
     </FormField>
   );

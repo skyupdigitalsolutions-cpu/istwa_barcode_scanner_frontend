@@ -58,25 +58,14 @@ function Totals({ invoice, isInterState }) {
   const rows = invoiceTotalRows({ lines: invoice.lines, totals: invoice.totals, isInterState, gstAdded: invoice.gst_added, withGst: isWithGst(invoice) });
   return (
     <div className="break-inside-avoid">
-      <div className="grid grid-cols-2 items-start gap-4 py-2">
-        <div className="px-1">
-          <PaymentNote invoice={invoice} />
-        </div>
+      <div className="grid grid-cols-2 items-baseline gap-4 py-2">
+        <PaymentNote invoice={invoice} />
         <dl className="flex flex-col gap-1.5 px-3 tabular-nums">
-          {rows.map(([label, value]) => <div key={label} className="flex justify-end gap-3"><dt className="text-invoice-label font-bold">{label}</dt><dd className="w-28 text-right">{formatRupees(value)}</dd></div>)}
+          {rows.map(([label, value]) => <div key={label} className="flex items-baseline justify-end gap-3"><dt className="text-invoice-label font-bold">{label}</dt><dd className="w-28 text-right">{formatRupees(value)}</dd></div>)}
         </dl>
       </div>
       <p className={`${BAND} flex justify-end gap-3 px-3 py-1.5 text-invoice-total tabular-nums`}><span>{invoice.invoice_no ? 'TOTAL INVOICE VALUE' : 'TOTAL'}</span><span className="min-w-28 text-right">{formatRupees(invoice.totals.total)}</span></p>
-      <p className="border-b border-muted px-1 py-2 text-invoice-label"><span className="font-bold">Amount in words:</span> {amountInWords(invoice.totals.total)}</p>
-    </div>
-  );
-}
-
-// Very light, so every number stays easy to read. On paper it is repeated on every page.
-function Watermark() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-8 print:fixed">
-      <img src="/istwa-mark.svg" alt="" className="h-39 max-w-none" />
+      <p className="border-b border-muted py-2 text-invoice-label"><span className="font-bold">Amount in words:</span> {amountInWords(invoice.totals.total)}</p>
     </div>
   );
 }
@@ -111,11 +100,10 @@ export function InvoicePrintA4({ invoice }) {
   const { data: current } = useSettings();
   const contact = { phone: current?.phone ?? invoice.shop.phone, website: current?.website ?? invoice.shop.website, email: current?.email ?? invoice.shop.email };
   return (
-    <article className="page-invoice-a4 relative flex flex-col bg-white px-0.5 font-invoice text-invoice-body text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
-      <Watermark />
+    <article className="page-invoice-a4 relative flex flex-col bg-white font-invoice text-invoice-body text-black print:min-h-a4-h print:box-decoration-clone print:p-a4-margin">
       <CancelledNote invoice={invoice} />
       <Header invoice={invoice} />
-      <div className="flex justify-between gap-6 px-1 pt-2 pb-6">
+      <div className="flex justify-between gap-6 pt-2 pb-6">
         <Customer customer={invoice.customer} />
         <BillFacts invoice={invoice} isInterState={isInterState} />
       </div>

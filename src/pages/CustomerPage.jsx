@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import { formatRupees } from '#shared';
 import { CustomerDialog } from '../components/customers/CustomerDialog.jsx';
+import { WhatsappChoice } from '../components/customers/WhatsappChoice.jsx';
 import { FollowUpCard } from '../components/customers/FollowUpCard.jsx';
 import { InvoiceList } from '../components/invoices/InvoiceList.jsx';
 import { CustomerDetails } from '../components/invoices/InvoiceParts.jsx';
@@ -40,6 +41,7 @@ function CustomerView({ customer }) {
         <Card title="Details"><CustomerDetails customer={customer} /></Card>
         <Card title="Buying"><Money customer={customer} /></Card>
       </div>
+      <div className="mb-5"><WhatsappChoice customer={customer} /></div>
       <FollowUpCard filter={{ customer: customer._id }} owner={{ customer_id: customer._id }} />
       <h2 className="mb-3 text-lg font-semibold">Bills</h2>
       {bills.length > 0 ? <InvoiceList rows={bills} /> : <p className="text-muted">No bills yet.</p>}

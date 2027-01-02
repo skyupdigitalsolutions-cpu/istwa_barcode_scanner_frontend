@@ -19,7 +19,7 @@ export function InvoicePrintReceipt({ invoice }) {
         <InvoiceTotals lines={invoice.lines} totals={invoice.totals} isInterState={isInterState} gstAdded={invoice.gst_added} withGst={isWithGst(invoice)} />
         <p className="mt-2"><span className="font-bold">Amount in words:</span> {amountInWords(invoice.totals.total)}</p>
         {isWithGst(invoice) && <p className="mt-1">{!invoice.gst_added && 'Prices include GST. '}Tax payable on reverse charge: No</p>}
-        <PaymentNote invoice={invoice} />
+        <div className="mt-2"><PaymentNote invoice={invoice} /></div>
         <div className="mt-4 text-center">{closingLines(invoice).map((line, index) => <p key={line} className={index === 0 ? 'font-bold' : undefined}>{line}</p>)}</div>
       </div>
     </article>
