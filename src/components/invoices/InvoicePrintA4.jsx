@@ -13,7 +13,7 @@ function Header({ invoice }) {
   return (
     <>
       <header className="flex items-start justify-between gap-6 pb-3">
-        <img src="/istwa-invoice-logo.svg" alt="ISTWA" className="h-28" />
+        <img src="/istwa-invoice-logo.svg" alt="ISTWA" className="h-22" />
         <div className="max-w-64 text-right text-invoice-maroon">
           <p className="text-invoice-title font-bold uppercase">{documentTitle(invoice)}</p>
           <p className="whitespace-pre-line">{shop.address}</p>
@@ -60,7 +60,6 @@ function Totals({ invoice, isInterState }) {
     <div className="break-inside-avoid">
       <div className="grid grid-cols-2 items-start gap-4 py-2">
         <div className="px-1">
-          <p className="text-invoice-label">{amountInWords(invoice.totals.total)}</p>
           <PaymentNote invoice={invoice} />
         </div>
         <dl className="flex flex-col gap-1.5 px-3 tabular-nums">
@@ -68,6 +67,7 @@ function Totals({ invoice, isInterState }) {
         </dl>
       </div>
       <p className={`${BAND} flex justify-end gap-3 px-3 py-1.5 text-invoice-total tabular-nums`}><span>{invoice.invoice_no ? 'TOTAL INVOICE VALUE' : 'TOTAL'}</span><span className="min-w-28 text-right">{formatRupees(invoice.totals.total)}</span></p>
+      <p className="border-b border-muted px-1 py-2 text-invoice-label"><span className="font-bold">Amount in words:</span> {amountInWords(invoice.totals.total)}</p>
     </div>
   );
 }
@@ -76,7 +76,7 @@ function Totals({ invoice, isInterState }) {
 function Watermark() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-8 print:fixed">
-      <img src="/istwa-mark.svg" alt="" className="h-96 max-w-none" />
+      <img src="/istwa-mark.svg" alt="" className="h-60 max-w-none" />
     </div>
   );
 }
@@ -95,7 +95,7 @@ function Contact({ shop }) {
   const items = [['Mobile', Phone, shop.phone], ['Email', Mail, shop.email], ['Website', Globe, shop.website]].filter(([, , value]) => value);
   if (items.length === 0) return null;
   return (
-    <ul className="flex flex-wrap justify-around gap-x-4 gap-y-1 px-2 pt-2 text-invoice-maroon">
+    <ul className="flex flex-wrap justify-between gap-x-4 gap-y-1 pt-2 text-invoice-maroon">
       {items.map(([name, Icon, value]) => (
         <li key={name} className="flex min-w-0 items-center gap-2">
           <Icon aria-label={name} className="size-4 shrink-0" /><span className="min-w-0 wrap-anywhere">{value}</span>
